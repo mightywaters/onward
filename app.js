@@ -338,7 +338,6 @@ V.done = () => { S.onboarded = true; save(); location.hash = '#/home'; };
 /* ----- Welcome ----- */
 V.welcome = () => {
   main.innerHTML = `<section class="hero">
-    ${window.OnwardBrand ? OnwardBrand.markHTML('bm-hero', { rider: false }) : ''}
     
     <h1>A new road. You don't have to map it alone.</h1>
     <p class="lede">For adults who are newly disabled wheelchair users, and the people helping them. Find care near you, see only what fits your situation, and keep track of what comes next.</p>
@@ -363,6 +362,7 @@ V.home = () => {
   const next = open.slice(0, 3);
   const p = S.profile;
   const tiles = [
+    ['#/map', 'spark', 'How it all connects'], ['#/timeline', 'list', 'My timeline'],
     ['#/care', 'pin', 'Find care near me'], ['#/resources', 'book', 'Resources for me'], ['#/plan/steps', 'list', 'My next steps'],
     ['#/plan/equip', 'box', 'My equipment'], ['#/board', 'chat', 'Community board'], ['#/plan/team', 'people', 'My care team'], ['#/meds', 'pill', 'Look up a medicine'],
     ['#/resources/community', 'wheel', 'Wheelchair community'], ['#/resources/national', 'doc', 'Benefits & money'], ['#/resources/work', 'case', 'Work & recovery'],
@@ -793,10 +793,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board' };
+  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

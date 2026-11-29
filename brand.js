@@ -25,7 +25,7 @@ function markHTML(cls = '', opt = {}) {
       <defs><linearGradient id="bmg${cls}" gradientUnits="userSpaceOnUse" x1="0" x2="360" y1="0" y2="0"><stop offset="0" stop-color="var(--bm-a)"/><stop offset=".55" stop-color="var(--bm-b)"/><stop offset="1" stop-color="var(--bm-c)"/></linearGradient></defs>
       <path class="bm-path" d="${ROUTE}" fill="none" stroke="url(#bmg${cls})" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
       <circle cx="14" cy="70" r="7" fill="none" stroke="var(--bm-a)" stroke-width="4"/>
-      <g transform="translate(338 40)"><path d="M0 -26 C -8 -26 -12 -20 -12 -15 C -12 -6 0 4 0 4 C 0 4 12 -6 12 -15 C 12 -20 8 -26 0 -26 Z" fill="#FF6B57"/><circle cx="0" cy="-15" r="4" fill="var(--paper)"/></g>
+      <g transform="translate(338 40)"><path d="M0 -26 C -8 -26 -12 -20 -12 -15 C -12 -6 0 4 0 4 C 0 4 12 -6 12 -15 C 12 -20 8 -26 0 -26 Z" fill="var(--bm-pin)"/><circle cx="0" cy="-15" r="4" fill="var(--paper)"/></g>
       ${opt.rider === false ? '' : RIDER}
     </svg>
     <span class="bm-word">${wheelSVG()}<span class="bm-text">nward</span></span>
