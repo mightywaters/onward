@@ -362,7 +362,7 @@ V.home = () => {
   const next = open.slice(0, 3);
   const p = S.profile;
   const tiles = [
-    ['#/map', 'spark', 'How it all connects'], ['#/timeline', 'list', 'My timeline'],
+    ['#/appts', 'doc', 'Appointments & doctor notes'], ['#/timeline', 'list', 'My timeline'], ['#/map', 'spark', 'How it all connects'],
     ['#/care', 'pin', 'Find care near me'], ['#/resources', 'book', 'Resources for me'], ['#/plan/steps', 'list', 'My next steps'],
     ['#/plan/equip', 'box', 'My equipment'], ['#/board', 'chat', 'Community board'], ['#/plan/team', 'people', 'My care team'], ['#/meds', 'pill', 'Look up a medicine'],
     ['#/resources/community', 'wheel', 'Wheelchair community'], ['#/resources/national', 'doc', 'Benefits & money'], ['#/resources/work', 'case', 'Work & recovery'],
@@ -523,7 +523,7 @@ V.resCat = async (catId) => {
       const href = it.u || searchHref(it.q + (place ? ' ' + place : ''));
       const sub = it.u ? '' : (place ? `<em>Searches near ${esc(place)}</em><br>` : '');
       return `<article class="card"><h3>${esc(it.t)}</h3><p>${sub}${esc(it.x)}</p><div class="acts">
-        <a class="btn small" href="${esc(href)}" target="_blank" rel="noopener">${it.u ? 'Open website' : 'Search'}${ic('ext')}</a>
+        ${href.startsWith('#') ? `<a class="btn small" href="${esc(href)}">Open${ic('chev')}</a>` : `<a class="btn small" href="${esc(href)}" target="_blank" rel="noopener">${it.u ? 'Open website' : 'Search'}${ic('ext')}</a>`}
         ${it.ph ? `<a class="btn small secondary" href="${telHref(it.ph)}">${ic('phone')}${esc(it.ph)}</a>` : ''}</div></article>`;
     }).join('') || '<p>Nothing here fits your profile. Turn on "Show everything" to see all.</p>'}</div>`;
   wireAllToggle(() => V.resCat(catId));
@@ -616,9 +616,9 @@ const myStepsById = () => Object.fromEntries(mySteps().map(s => [s.id, s]));
 let planFilter = 'open';
 V.plan = (tab) => {
   tab = tab || 'steps';
-  const tabs = [['steps', 'Steps'], ['equip', 'Equipment'], ['team', 'Care team'], ['meds', 'Medicines'], ['qs', 'Questions']];
+  const tabs = [['steps', 'Steps'], ['appts', 'Appointments'], ['equip', 'Equipment'], ['team', 'Care team'], ['meds', 'Medicines'], ['qs', 'Questions']];
   main.innerHTML = `<h1>My plan</h1>
-    <div class="tabs" role="tablist">${tabs.map(t => `<a class="chip" role="tab" aria-selected="${t[0] === tab}" href="#/plan/${t[0]}">${t[1]}</a>`).join('')}</div>
+    <div class="tabs" role="tablist">${tabs.map(t => `<a class="chip" role="tab" aria-selected="${t[0] === tab}" href="${t[0] === 'appts' ? '#/appts' : '#/plan/' + t[0]}">${t[1]}</a>`).join('')}</div>
     <div id="planBody"></div>
     <div class="inputrow no-print" style="margin-top:12px"><a class="btn secondary" style="flex:1" href="#/print">${ic('print')}Print or save as PDF</a><button class="btn secondary" style="flex:1" id="sharePlan">${ic('share')}Share</button></div>`;
   $('#sharePlan').onclick = sharePlan;
@@ -775,7 +775,7 @@ V.settings = () => {
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'onward-backup.json'; a.click(); };
   $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (!d.profile) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); location.reload(); }).catch(() => toast('That file is not an Onward backup')); };
   $('#reset').onclick = () => { if (confirm('Erase everything in Onward on this device? This cannot be undone.')) { localStorage.removeItem(KEY); location.hash = ''; location.reload(); } };
-  $('#shareApp').onclick = async () => { const url = 'https://mightywaters.github.io/onward/'; if (navigator.share) { try { await navigator.share({ title: 'Onward', text: 'Help for life after a new disability', url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } } };
+  $('#shareApp').onclick = async () => { const url = 'https://mightywaters.github.io/onward/'; if (navigator.share) { try { await navigator.share({ title: 'Onward', url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } } };
 };
 
 window.OnwardApp = { V, esc, ic, S, save, toast, say, micButton, wireMics, back, disLabel, route: () => route() };
@@ -793,10 +793,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan' };
+  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

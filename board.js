@@ -92,10 +92,11 @@ V.board = async () => {
   main.innerHTML = `<div class="page-h"><h1>Community board</h1><p class="muted">Ask questions, answer them, and share what worked, from people who've been there.</p></div>
     ${previewNote()}
     <a class="btn block" href="#/newpost">${ic('plus')}Ask or share something</a>
+    <a class="row-btn card" href="#/resources/groups" style="margin-top:12px;min-height:64px"><span class="ico">${ic('people')}</span><span class="txt"><b>Find a group</b><span>Online and in-person support groups and meetups near you</span></span><span class="chev">${ic('chev')}</span></a>
     <div style="height:16px"></div>
     <label class="field" for="bq">Search the board</label>
     <div class="inputrow"><input id="bq" type="search" value="${esc(filt.q)}" autocomplete="off">${micButton('bq', false)}</div>
-    <div class="chips" style="margin-top:12px" role="group" aria-label="Show">${[['all', 'All'], ['question', 'Questions'], ['unanswered', 'Unanswered'], ['worked', 'What worked'], ['idea', 'Ideas'], ['story', 'Stories']].map(k => `<button class="chip" data-k="${k[0]}" aria-pressed="${filt.kind === k[0]}">${k[1]}</button>`).join('')}</div>
+    <div class="chips bfilters" style="margin-top:12px" role="group" aria-label="Show">${[['all', 'All'], ['question', 'Questions'], ['unanswered', 'Unanswered'], ['worked', 'Worked'], ['idea', 'Ideas'], ['story', 'Stories']].map(k => `<button class="chip" data-k="${k[0]}" aria-pressed="${filt.kind === k[0]}">${k[1]}</button>`).join('')}</div>
     <div class="inputrow" style="margin-top:12px">
       <select id="btopic" aria-label="Topic"><option value="">All topics</option>${TOPICS.map(t => `<option ${filt.topic === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
     </div>

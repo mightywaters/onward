@@ -51,7 +51,8 @@ function frame(now) {
   marks.forEach(svg => {
     const r = svg.querySelector('.bm-rider'); if (!r) return;
     if (still) { place(svg, .58, 0); r.style.opacity = 1; return; }
-    const t = now % CYCLE;
+    const t = now % CYCLE, lap = Math.floor(now / CYCLE);
+    if (r.dataset.lap !== String(lap)) { r.dataset.lap = lap; const C = window.OnwardRiderColors ? OnwardRiderColors() : null; if (C) r.style.setProperty('--bm-rider', C[lap % C.length]); }
     if (t < TRAVEL) { place(svg, ease(t / TRAVEL), now); r.style.opacity = t < 600 ? t / 600 : 1; }
     else { place(svg, 1, now); r.style.opacity = Math.max(0, 1 - (t - TRAVEL) / 1400); }
   });

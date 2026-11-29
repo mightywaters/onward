@@ -26,20 +26,41 @@ const DEFAULT = [
   { id: 'peers', t: 'Peer support & community', x: 'Talk with people who have lived it.', go: '#/board' },
   { id: 'work', t: 'Return to work or school', x: 'When you are ready, with the right accommodations.', go: '#/resources/work' }
 ];
-const lib = Object.fromEntries(DEFAULT.map(d => [d.id, d]));
+const EXTRA = [
+  { id: 'sw', t: 'Social worker', x: 'Help with benefits, discharge plans, housing and paperwork.', go: '#/care/socialwork' },
+  { id: 'psych', t: 'Counseling', x: 'Talk with a psychologist or counselor about the changes.', go: '#/care/psych' },
+  { id: 'uro', t: 'Bladder & bowel program', x: 'A routine that keeps you healthy and out of the hospital.', go: '#/care/uro' },
+  { id: 'skin', t: 'Skin & pressure care', x: 'Daily skin checks and pressure relief.', go: '#/resources/uti' },
+  { id: 'pain', t: 'Pain management', x: 'Treatment for nerve pain, spasms and overuse pain.', go: '#/care/painmd' },
+  { id: 'homehealth', t: 'Home health & caregivers', x: 'Nurses, aides or family help at home.', go: '#/care/homehealth' },
+  { id: 'ssdi', t: 'Apply for SSDI / SSI', x: 'Disability income from Social Security. Apply early.', go: '#/resources/national' },
+  { id: 'medicaid', t: 'Medicaid', x: 'Can cover care at home that other insurance will not.', go: '#/resources/medicaid' },
+  { id: 'lawyer', t: 'Talk to a lawyer', x: 'For injury claims, benefit denials or discrimination.', go: '#/resources/legal' },
+  { id: 'drive', t: 'Driving evaluation', x: 'Hand controls and an adapted vehicle.', go: '#/resources/transport' },
+  { id: 'transit', t: 'Paratransit', x: 'Door-to-door rides. Apply before you need it.', go: '#/resources/local' },
+  { id: 'dog', t: 'Service dog', x: 'A trained dog can open doors, fetch items and more.', go: '#/resources/community' },
+  { id: 'sport', t: 'Adaptive sports & fitness', x: 'Stay strong and meet people who get it.', go: '#/resources/activity' },
+  { id: 'trials', t: 'Clinical trials', x: 'Research studies you might qualify for.', go: '#/resources/condition' },
+  { id: 'clothes', t: 'Adaptive clothing', x: 'Clothes that are easier to put on and sit in.', go: '#/resources/clothing' }
+];
+const ICONS = { dx: 'alert', hosp: 'hospital', team: 'people', tests: 'doc', meds: 'pill', rehab: 'lift', otpt: 'hand', clinic: 'wheel', chair: 'wheel', home: 'door', gohome: 'home', nutri: 'bowl', eat: 'bowl', supp: 'pill', benefits: 'dollar', peers: 'chat', work: 'case', sw: 'people', psych: 'chat', uro: 'drop', skin: 'shield', pain: 'spark', homehealth: 'home', ssdi: 'dollar', medicaid: 'doc', lawyer: 'scale', drive: 'car', transit: 'car', dog: 'heart', sport: 'lift', trials: 'search', clothes: 'shirt' };
+const ALL = DEFAULT.concat(EXTRA);
+const lib = Object.fromEntries(ALL.map(d => [d.id, d]));
 function state() {
-  if (!S.timeline) S.timeline = { order: DEFAULT.map(d => d.id), done: {}, custom: [] };
-  const T = S.timeline; T.custom = T.custom || []; T.done = T.done || {};
-  for (const d of DEFAULT) if (!T.order.includes(d.id) && !(T.removed || []).includes(d.id)) T.order.push(d.id);
+  if (!S.timeline) S.timeline = { order: [], done: {}, custom: [], picked: false };
+  const T = S.timeline; T.custom = T.custom || []; T.done = T.done || {}; T.order = T.order || [];
   return T;
 }
 const item = id => lib[id] || state().custom.find(c => c.id === id);
 
-V.timeline = () => {
+const steps = (n) => `<ol class="tl-steps" aria-label="How it works">${['Tap what applies to you', 'We build your timeline', 'Drag steps into your order'].map((t, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'past' : ''}"><span>${i + 1}</span>${t}</li>`).join('')}</ol>`;
+V.timeline = (arg) => {
   const T = state();
+  if (arg === 'pick' || !T.picked) return pickGrid(T);
   const doneN = T.order.filter(id => T.done[id]).length;
-  main.innerHTML = `<div class="page-h"><h1>My timeline</h1>
-    <p class="muted">Every injury is different. Hold the dotted handle and drag a step into the order that fits your life, or use the arrow buttons. Tap the circle when a step is done.</p></div>
+  main.innerHTML = `<div class="page-h"><h1>My timeline</h1>${steps(3)}
+    <p class="muted">Every injury is different. Hold the dotted handle and drag a step into the order it's happening for you, or use the arrow buttons. Tap the circle when a step is done.</p></div>
+    <a class="btn secondary block" href="#/timeline/pick" style="margin-bottom:16px">${ic('list')}Change what applies to me</a>
     <div class="progress" aria-hidden="true"><i style="width:${T.order.length ? doneN / T.order.length * 100 : 0}%"></i></div>
     <p class="muted" style="margin:6px 0 16px">${doneN} of ${T.order.length} done</p>
     <ol class="tl" id="tl">${T.order.map((id, i) => row(id, i, T)).join('')}</ol>
@@ -47,6 +68,7 @@ V.timeline = () => {
       <label class="field" for="tlNew">What happens next for you?</label>
       <div class="inputrow"><input id="tlNew" type="text" maxlength="80"><button class="btn" id="tlAdd">Add</button></div></details>
     <button class="btn secondary block" id="tlReset">Reset to the suggested order</button>`;
+  if (!T.order.length) { location.hash = '#/timeline/pick'; return; }
   wire();
 };
 function row(id, i, T) {
@@ -76,7 +98,7 @@ function wire() {
   list.querySelectorAll('[data-down]').forEach(b => b.onclick = () => { const li = b.closest('li'), n = li.nextElementSibling; if (n) { list.insertBefore(n, li); persist(); renumber(); li.querySelector('[data-down]').focus(); say('Moved later'); } });
   list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const id = b.dataset.del; T.custom = T.custom.filter(c => c.id !== id); T.order = T.order.filter(x => x !== id); save(); V.timeline(); });
   document.getElementById('tlAdd').onclick = () => { const v = document.getElementById('tlNew').value.trim(); if (!v) return; const id = 'c' + Date.now(); T.custom.push({ id, t: v, custom: true }); T.order.push(id); save(); toast('Step added'); V.timeline(); };
-  document.getElementById('tlReset').onclick = () => { T.order = DEFAULT.map(d => d.id).concat(T.custom.map(c => c.id)); save(); toast('Back to the suggested order'); V.timeline(); };
+  document.getElementById('tlReset').onclick = () => { const pos = Object.fromEntries(ALL.map((d, i) => [d.id, i])); T.order = T.order.filter(id => lib[id]).sort((x, y) => pos[x] - pos[y]).concat(T.custom.map(c => c.id)); save(); toast('Back to the suggested order'); V.timeline(); };
   /* drag with finger, mouse or pen: press anywhere on the card except buttons and links */
   list.querySelectorAll('.tl-card').forEach(card => {
     const li = card.closest('li');
@@ -103,5 +125,23 @@ function wire() {
       card.addEventListener('pointermove', move); card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
     });
   });
+}
+function pickGrid(T) {
+  const sel = new Set(T.order.filter(id => lib[id]));
+  if (!T.picked && !sel.size) sel.add('dx');
+  main.innerHTML = `<div class="page-h"><h1>My timeline</h1>${steps(1)}
+    <p class="muted">Tap everything that's part of your journey, now or coming up. You can change this any time.</p></div>
+    <div class="tl-pick" role="group" aria-label="What applies to you">${ALL.map(d => `<button class="tl-opt" data-opt="${d.id}" aria-pressed="${sel.has(d.id)}"><span class="tl-opt-ic">${ic(ICONS[d.id] || 'dot')}</span><span class="tl-opt-t">${esc(d.t)}</span><span class="tl-opt-ck">${ic('check')}</span></button>`).join('')}</div>
+    <div class="tl-pickbar"><span id="tlCount"></span><button class="btn" id="tlBuild">Build my timeline</button></div>`;
+  const cnt = () => { document.getElementById('tlCount').textContent = sel.size + ' selected'; document.getElementById('tlBuild').disabled = !sel.size; };
+  main.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { const id = b.dataset.opt; if (sel.has(id)) sel.delete(id); else sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); cnt(); });
+  cnt();
+  document.getElementById('tlBuild').onclick = () => {
+    const pos = Object.fromEntries(ALL.map((d, i) => [d.id, i]));
+    const keep = T.order.filter(id => sel.has(id) || !lib[id]);
+    const add = [...sel].filter(id => !keep.includes(id)).sort((x, y) => pos[x] - pos[y]);
+    for (const id of add) { const i = keep.findIndex(k => lib[k] && pos[k] > pos[id]); if (i < 0) keep.push(id); else keep.splice(i, 0, id); }
+    T.order = keep; T.picked = true; save(); toast('Timeline built'); if (location.hash === '#/timeline') { V.timeline(); scrollTo(0, 0); } else location.hash = '#/timeline';
+  };
 }
 })();

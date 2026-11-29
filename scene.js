@@ -54,14 +54,12 @@ for (let i = 0; i < 110; i++) {
   if (Math.abs(x - road(z)) < 1.9) continue;
   trees.push({ x, z, h: 1.1 + rnd() * 1.6, kind: rnd() < 0.42 ? 'pine' : 'round', sides: 6 + Math.floor(rnd() * 3), tw: rnd() * 6.28 });
 }
-/* riders wander the whole landscape; three of them like the road and ride it up and back down */
+/* three riders wander the hills; two ride the road up and over the top of the hill, evenly spaced */
+const ROAD_START = 3.0, ROAD_END = 48, ROAD_FADE = 38;
 const riders = [];
-for (let i = 0; i < 6; i++) {
-  const roadie = i >= 3, z = roadie ? 5 + (i - 3) * 9 : 5 + rnd() * 12;
-  riders.push({ roadie, up: i !== 4, z, x: roadie ? road(z) : (rnd() * 2 - 1) * z * 0.25, th: roadie ? 1.4 : rnd() * 6.283,
-    v: 0.6 + rnd() * 0.35, turn: 0, spin: rnd() * 6, dir: 1 });
-}
-riders.forEach((r, i) => r.id = i);
+for (let i = 0; i < 3; i++) riders.push({ roadie: false, z: [6, 10, 15][i], x: 0, th: rnd() * 6.283, v: 0.6, turn: 0, spin: rnd() * 6, dir: 1, a: 1 });
+for (let i = 0; i < 2; i++) { const z = ROAD_START + i * (ROAD_END - ROAD_START) / 2; riders.push({ roadie: true, z, x: road(z), th: 1.4, v: 0.78, spin: rnd() * 6, dir: 1, a: 1 }); }
+riders.forEach((r, i) => r.id = [0, 1, 2, 3, 4][i]);
 const MIX = ['#5EEAB0', '#B8F25C', '#FFC145', '#FF5FB0', '#A77BFF', '#5CCBFF'];
 const MIX_DAY = ['#16936A', '#5C8A12', '#B87A00', '#C9306F', '#6A3FD6', '#1D78C2'];
 const stars = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.1, p: rnd() * 6.28 }));
@@ -171,9 +169,11 @@ function drawRider(r) {
   const R = s * 0.26, dir = r.dir || 1, lw = Math.max(1.3, R * 0.16);
   const [ax, ay] = proj(x - 0.35, r.z, groundAt(x - 0.35, r.z)), [cx2, cy2] = proj(x + 0.35, r.z, groundAt(x + 0.35, r.z));
   const tilt = Math.max(-0.45, Math.min(0.45, Math.atan2(cy2 - ay, cx2 - ax)));
+  if (r.a <= 0.01) return;
+  const A = r.a;
   ctx.save(); ctx.translate(bx, by); ctx.rotate(tilt); ctx.scale(dir, 1);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const glow = (fn, w) => { ctx.beginPath(); fn(); ctx.globalAlpha = 0.22; ctx.lineWidth = w * 3; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = w; ctx.stroke(); };
+  const glow = (fn, w) => { ctx.beginPath(); fn(); ctx.globalAlpha = 0.22 * A; ctx.lineWidth = w * 3; ctx.stroke(); ctx.globalAlpha = A; ctx.lineWidth = w; ctx.stroke(); };
   const rc = pal.rider === 'mixed' ? (pal.stars ? MIX : MIX_DAY)[r.id % MIX.length] : pal.rider;
   ctx.strokeStyle = rc; ctx.fillStyle = rc;
   // chair: big wheel, caster, seat, back, footrest
@@ -184,7 +184,7 @@ function drawRider(r) {
   }, lw);
   ctx.beginPath();
   for (let i = 0; i < 2; i++) { const an = r.spin + i * 1.571; ctx.moveTo(Math.cos(an) * R, -R + Math.sin(an) * R); ctx.lineTo(-Math.cos(an) * R, -R - Math.sin(an) * R); }
-  ctx.globalAlpha = 0.7; ctx.lineWidth = lw * 0.45; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.7 * A; ctx.lineWidth = lw * 0.45; ctx.stroke(); ctx.globalAlpha = A;
   // person: thigh, shin, foot, torso, arm on the push rim, head
   const pa = -2.0 + Math.sin(r.spin * 0.9) * 0.4, hx = Math.cos(pa) * R * 0.86, hy = -R + Math.sin(pa) * R * 0.86;
   glow(() => {
@@ -193,31 +193,50 @@ function drawRider(r) {
     ctx.moveTo(-R * 0.05, -R * 2.6); ctx.lineTo((hx - R * 0.05) / 2 + R * 0.35, (hy - R * 2.6) / 2); ctx.lineTo(hx, hy);
   }, lw * 1.35);
   ctx.beginPath(); ctx.arc(R * 0.02, -R * 3.38, R * 0.42, 0, 6.283); ctx.fill();
-  ctx.restore();
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 const angTo = (from, to) => { let d = to - from; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return d; };
+const scr = r => [W / 2 + r.x * F / r.z, HOR + CAMH * F / r.z];
 function step(dt) {
   t += dt;
   for (const r of riders) {
     const before = W / 2 + r.x * F / r.z;
-    let want = null;
     if (r.roadie) {
-      if (r.up && r.z > 34) r.up = false;
-      if (!r.up && r.z < 4.2) r.up = true;
-      const tz = r.z + (r.up ? 3 : -3); want = Math.atan2(tz - r.z, road(tz) - r.x);
+      r.z += r.v * dt;
+      if (r.z > ROAD_END) r.z = ROAD_START;                         // over the crest, then a new trip begins off-screen below
+      r.x = road(r.z);
+      r.a = r.z > ROAD_FADE ? Math.max(0, 1 - (r.z - ROAD_FADE) / (ROAD_END - ROAD_FADE)) : Math.min(1, (r.z - ROAD_START) / 1.2);
     } else {
       const vis = z => Math.max(0.6, (W / 2 - 30) * z / F);
-      if (!r.placed) { r.placed = true; r.x = (rnd() * 2 - 1) * vis(r.z) * 0.85; r.v = (0.8 + rnd() * 0.4) / 2; }
+      if (!r.placed) { r.placed = true; r.x = (r.id - 1) * vis(r.z) * 0.6; r.v = (0.8 + rnd() * 0.4) / 2; }
       if (r.wx === undefined || Math.hypot(r.wx - r.x, r.wz - r.z) < 0.9 || Math.random() < dt * 0.04) {
         r.wz = 4.5 + Math.pow(Math.random(), 1.4) * 15; const v = vis(r.wz) * 0.85; r.wx = (Math.random() * 2 - 1) * v;
       }
       let ax = r.wx - r.x, az = r.wz - r.z;
-      for (const o of riders) { if (o === r) continue; const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz); if (d < 1.6 && d > 0.001) { ax += dx / d * 2.2; az += dz / d * 2.2; } }
-      want = Math.atan2(az, ax) + Math.sin(t * 0.7 + r.v * 10) * 0.35;
+      const [sx, sy] = scr(r);
+      for (const o of riders) {
+        if (o === r || o.a < 0.2) continue;
+        const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz);
+        if (d < 3.2 && d > 0.001) { const k = (3.2 - d) * 1.6; ax += dx / d * k; az += dz / d * k; }
+        const [ox, oy] = scr(o), sd = Math.hypot(sx - ox, sy - oy), need = 110;
+        if (sd < need) { const k = (need - sd) / need * 4; ax += (sx >= ox ? 1 : -1) * k; az += (sy <= oy ? 1 : -1) * k * 0.6; if (r.wx !== undefined && Math.sign(r.wx - o.x) !== Math.sign(r.x - o.x)) r.wx = undefined; }
+      }
+      const want = Math.atan2(az, ax) + Math.sin(t * 0.7 + r.id * 3) * 0.25;
+      r.th += angTo(r.th, want) * Math.min(1, dt * 2.2);
+      r.x += Math.cos(r.th) * r.v * dt;
+      r.z = Math.max(3.6, Math.min(22, r.z + Math.sin(r.th) * r.v * dt));
+      r.a = 1;
+      /* hard minimum gap on screen: slide sideways away from anyone too close */
+      for (const o of riders) {
+        if (o === r || o.a < 0.2) continue;
+        const [px, py] = scr(r), [ox, oy] = scr(o), sd = Math.hypot(px - ox, py - oy), need = 120;
+        if (sd < need) {
+          const push = (need - sd) * 0.12, side = px === ox ? (r.id % 2 ? 1 : -1) : Math.sign(px - ox);
+          r.x += side * push * r.z / F;
+          if (Math.abs(py - oy) < need * .6) r.z += (py > oy ? -1 : 1) * push * 0.004 * r.z;
+        }
+      }
     }
-    if (want !== null) r.th += angTo(r.th, want) * Math.min(1, dt * 2.2);
-    r.x += Math.cos(r.th) * r.v * dt;
-    r.z = Math.max(3.2, r.z + Math.sin(r.th) * r.v * dt);
     const after = W / 2 + r.x * F / r.z, dx = after - before;
     if (Math.abs(dx) > 0.04) r.dir = dx > 0 ? 1 : -1;
     r.spin += r.v * dt / 0.3;
@@ -247,6 +266,8 @@ function start() {
 window.addEventListener('resize', () => { size(); if (!running && enabled) frame(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else start(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', start);
+window.__onwardRiders = riders;
+window.OnwardRiderColors = () => (pal.stars ? MIX : MIX_DAY);
 window.OnwardScene = {
   refresh: start,
   set(opts) { if ('enabled' in opts) enabled = opts.enabled; if ('horizonPx' in opts) horizonPx = opts.horizonPx; if (opts.mode && opts.mode !== mode) { mode = opts.mode; document.documentElement.dataset.scene = mode; } start(); }

@@ -94,6 +94,9 @@ const CARE = [
   { id: 'psych', icon: '💬', title: 'Psychologists',
     desc: 'Including rehabilitation psychologists, who specialize in adjusting to disability.',
     kind: 'idv', codes: ['103TR0400X','103TC0700X','103TH0100X','103T00000X'], startR: 10 },
+  { id: 'socialwork', icon: '👪', title: 'Social workers',
+    desc: 'Help with benefits, insurance, discharge plans, housing, caregivers and paperwork. Hospitals have them too: ask for yours.',
+    kind: 'idv', codes: ['104100000X', '1041C0700X'], startR: 10 },
   { id: 'family', icon: '👪', title: 'Family & couples counselors',
     desc: 'Marriage and family therapists, counselors and clinical social workers.',
     kind: 'idv', codes: ['106H00000X','101YM0800X','1041C0700X'], startR: 10 },
@@ -141,6 +144,26 @@ const RESOURCES = [
   { t: 'r/spinalcordinjuries', u: 'https://www.reddit.com/r/spinalcordinjuries/', x: 'Reddit community of people with SCI. Peer advice — not medical advice.', d: ['sci','tm'] },
   { t: 'r/wheelchairs', u: 'https://www.reddit.com/r/wheelchairs/', x: 'Reddit community for wheelchair users of every kind: chairs, cushions, life hacks.', d: MOBILITY }
  ]},
+ { cat: 'groups', title: 'Community groups: online & in person', icon: '🤝', local: true, items: [
+  { t: 'Reeve Foundation Peer & Family Support', u: 'https://www.christopherreeve.org', ph: '1-800-539-7309', x: 'Free one-on-one mentoring with someone who has lived it, by phone, video or in person.', d: ['sci','ms','tm','stroke','sb','cp','other','unsure','als'] },
+  { t: 'United Spinal chapters & support groups', u: 'https://unitedspinal.org', x: 'Local chapters across the country hold meetups and online groups.', d: MOBILITY },
+  { t: 'National MS Society local groups', u: 'https://www.nationalmssociety.org', ph: '1-800-344-4867', x: 'In-person and virtual MS support groups near you.', d: ['ms'] },
+  { t: 'Amputee Coalition support groups', u: 'https://www.amputee-coalition.org', ph: '1-888-267-5669', x: 'Find a support group or a certified peer visitor.', d: ['amp'] },
+  { t: 'American Stroke Association support network', u: 'https://www.stroke.org', x: 'Online community and local stroke support groups.', d: ['stroke'] },
+  { t: 'Brain Injury Association: state affiliates', u: 'https://www.biausa.org', ph: '1-800-444-6443', x: 'Local brain injury support groups through state chapters.', d: ['tbi'] },
+  { t: 'ALS Association care services', u: 'https://www.als.org', x: 'Local chapters run support groups for people with ALS and caregivers.', d: ['als'] },
+  { t: 'Mental Health America: support groups', u: 'https://www.mhanational.org/find-support-groups', x: 'Online and in-person peer groups for stress, grief and depression.' },
+  { t: 'NAMI support groups', u: 'https://www.nami.org/help', ph: '1-800-950-6264', x: 'Free peer-led groups for you and your family, in person and online.' },
+  { t: 'Onward community board', u: '#/board', x: 'Ask questions and share what worked with other Onward users.' },
+  { t: 'r/spinalcordinjuries and r/wheelchairs', u: 'https://www.reddit.com/r/wheelchairs/', x: 'Active online communities of wheelchair users. Peer advice, not medical advice.', d: MOBILITY },
+  { t: 'Apparelyzed forum', u: 'https://www.apparelyzed.com', x: 'Long-running online forum for spinal cord injury and paralysis.', d: ['sci','tm'] },
+  { q: 'spinal cord injury support group', t: 'SCI support groups near you', x: 'Many rehab hospitals host monthly in-person groups.', d: ['sci','tm'] },
+  { q: 'wheelchair users meetup', t: 'Wheelchair meetups near you', x: 'Social groups, outings and accessible events.', d: MOBILITY },
+  { q: 'disability support group', t: 'Disability support groups near you', x: 'Local groups for people with disabilities and families.' },
+  { q: 'center for independent living peer support group', t: 'Independent living center groups', x: 'Peer-run groups at your local Center for Independent Living.' },
+  { q: 'adaptive sports club', t: 'Adaptive sports clubs near you', x: 'Teams and clubs are one of the best ways to meet people.', d: MOBILITY },
+  { q: 'caregiver support group', t: 'Caregiver support groups near you', x: 'For partners, parents and family helping with care.' }
+ ]},
  { cat: 'condition', title: 'Groups for your condition', icon: '🎗️', items: [
   { t: 'National MS Society', u: 'https://www.nationalmssociety.org', ph: '1-800-344-4867', x: 'MS Navigators help with care, benefits, and finding MS specialists.', d: ['ms'] },
   { t: 'ALS Association', u: 'https://www.als.org', x: 'Certified ALS clinics, care services, equipment loan programs.', d: ['als'] },
@@ -160,7 +183,20 @@ const RESOURCES = [
   { t: 'American Foundation for the Blind', u: 'https://www.afb.org', x: 'Guides for living with vision loss, jobs, and technology.', d: ['vision'] },
   { t: 'Hearing Loss Association of America', u: 'https://www.hearingloss.org', x: 'Support chapters and help for people with hearing loss.', d: ['hearing'] },
   { t: 'National Association of the Deaf', u: 'https://www.nad.org', x: 'Civil rights and resources for deaf and hard of hearing people.', d: ['hearing'] },
-  { t: 'NINDS condition information', u: 'https://www.ninds.nih.gov', x: 'Plain-language information on hundreds of neurological conditions from the National Institutes of Health.', d: NEURO.concat(['unsure']) }
+  { t: 'NINDS condition information', u: 'https://www.ninds.nih.gov', x: 'Plain-language information on hundreds of neurological conditions from the National Institutes of Health.', d: NEURO.concat(['unsure']) },
+  { t: 'Mayo Clinic: Spinal cord injury', u: 'https://www.mayoclinic.org/diseases-conditions/spinal-cord-injury/symptoms-causes/syc-20377890', x: 'Symptoms, complications and what to expect, from Mayo Clinic.', d: ['sci','tm'] },
+  { t: 'Cleveland Clinic: Spinal cord injury', u: 'https://my.clevelandclinic.org/health/diseases/12098-spinal-cord-injury', x: 'Types, treatment and outlook, medically reviewed by Cleveland Clinic.', d: ['sci','tm'] },
+  { t: 'Johns Hopkins: International Center for Spinal Cord Injury', u: 'https://www.hopkinsmedicine.org/physical-medicine-rehabilitation/specialty-areas/neuro-rehab/spinal-cord-injury-center', x: 'Johns Hopkins and Kennedy Krieger rehab program for adults and children with SCI.', d: ['sci','tm'] },
+  { t: 'NIH (NINDS): Spinal cord injury', u: 'https://www.ninds.nih.gov/health-information/disorders/spinal-cord-injury', x: 'National Institutes of Health overview, treatment and research.', d: ['sci','tm'] },
+  { t: 'NIH (NICHD): Spinal cord injury', u: 'https://www.nichd.nih.gov/health/topics/spinalinjury', x: 'Federal information on SCI, rehabilitation and research.', d: ['sci','tm'] },
+  { t: 'MedlinePlus: Spinal cord injuries', u: 'https://medlineplus.gov/spinalcordinjuries.html', x: 'National Library of Medicine guide with links to trusted sources.', d: ['sci','tm'] },
+  { t: 'Mayo Clinic: Multiple sclerosis', u: 'https://www.mayoclinic.org/diseases-conditions/multiple-sclerosis/symptoms-causes/syc-20350269', x: 'Symptoms, causes and treatment from Mayo Clinic.', d: ['ms'] },
+  { t: 'Mayo Clinic: ALS', u: 'https://www.mayoclinic.org/diseases-conditions/amyotrophic-lateral-sclerosis/symptoms-causes/syc-20354022', x: 'Symptoms, causes and treatment from Mayo Clinic.', d: ['als'] },
+  { t: 'Mayo Clinic: Stroke', u: 'https://www.mayoclinic.org/diseases-conditions/stroke/symptoms-causes/syc-20350113', x: 'Warning signs, recovery and preventing another stroke.', d: ['stroke'] },
+  { t: 'Mayo Clinic: Traumatic brain injury', u: 'https://www.mayoclinic.org/diseases-conditions/traumatic-brain-injury/symptoms-causes/syc-20378557', x: 'Symptoms, complications and recovery from Mayo Clinic.', d: ['tbi'] },
+  { t: 'CDC: Disability and health', u: 'https://www.cdc.gov/disability-and-health/', x: 'Centers for Disease Control guidance on staying healthy with a disability.' },
+  { t: 'ClinicalTrials.gov', u: 'https://clinicaltrials.gov', x: 'The official U.S. database of clinical research studies. Search by your condition and zip code.' },
+  { t: 'ResearchMatch', u: 'https://www.researchmatch.org', x: 'A free NIH-funded registry that matches volunteers with research studies.' }
  ]},
  { cat: 'national', title: 'National government', icon: '🇺🇸', items: [
   { t: 'Social Security disability (SSDI & SSI)', u: 'https://www.ssa.gov/disability', ph: '1-800-772-1213', x: 'Apply early — decisions often take months. SSDI is based on your work history; SSI is based on need.' },
@@ -174,7 +210,8 @@ const RESOURCES = [
   { t: 'EEOC — disability discrimination at work', u: 'https://www.eeoc.gov/disability-discrimination', x: 'What employers must do, and how to file a charge.' },
   { t: 'U.S. Access Board', u: 'https://www.access-board.gov', x: 'Federal accessibility design guidelines.' },
   { t: 'Administration for Community Living (ACL)', u: 'https://acl.gov', x: 'Federal agency for disability and independent living programs.' },
-  { t: 'National Council on Disability', u: 'https://ncd.gov', x: 'Independent federal agency advising on disability policy.' }
+  { t: 'National Council on Disability', u: 'https://ncd.gov', x: 'Independent federal agency advising on disability policy.' },
+  { t: 'Consumer Financial Protection Bureau', u: 'https://www.consumerfinance.gov', x: 'Federal help with debt, credit, banking problems and complaints. (855) 411-2372.' }
  ]},
  { cat: 'state', title: 'State programs', icon: '🏛️', items: [
   { t: 'Your state Vocational Rehabilitation agency', u: 'https://rsa.ed.gov/about/states', x: 'Free help returning to work or school: training, equipment, sometimes vehicle or home changes.' },
@@ -225,7 +262,8 @@ const RESOURCES = [
   { t: 'Functional electrical stimulation (FES)', u: 'https://msktc.org/sci/factsheets/functional-electrical-stimulation-fes-sci', x: 'How electrical stimulation can help muscles work for exercise and daily tasks.', d: ['sci','tm','ms','stroke'] },
   { t: 'Walking after spinal cord injury', u: 'https://msktc.org/sci/factsheets/spinal-cord-injury-and-gait-training', x: 'Gait training: who may benefit and what to expect.', d: ['sci','tm'] },
   { t: 'Robotic exoskeletons for walking', u: 'https://msktc.org/sci/factsheets/exoskeleton-and-spinal-cord-injury', x: 'What exoskeletons can and can\'t do, and who can use them.', d: ['sci','tm'] },
-  { t: 'Driving after spinal cord injury', u: 'https://msktc.org/sci/factsheets/driving-after-spinal-cord-injury', x: 'Getting back on the road with adapted controls.', d: ['sci','tm'] }
+  { t: 'Driving after spinal cord injury', u: 'https://msktc.org/sci/factsheets/driving-after-spinal-cord-injury', x: 'Getting back on the road with adapted controls.', d: ['sci','tm'] },
+  { t: 'U.S. Department of Labor: Office of Disability Employment Policy', u: 'https://www.dol.gov/agencies/odep', x: 'Federal guidance on work, accommodations and your rights.' }
  ]},
  { cat: 'activity', title: 'Physical activity & exercise', icon: '🏋️', items: [
   { t: 'Exercise guidelines for adults with SCI', u: 'https://sciactioncanada.ca', x: 'Science-based guidelines: how much and what kind of exercise helps fitness and heart health after spinal cord injury.', d: ['sci','tm'] },
@@ -235,14 +273,18 @@ const RESOURCES = [
   { t: 'Adaptive sports & recreation', u: 'https://msktc.org/sci/factsheets/adaptive-sports-and-recreation', x: 'Fact sheet on getting started with adaptive sports.', d: MOBILITY },
   { t: 'Move United', u: 'https://moveunitedsport.org', x: 'Find adaptive sports programs near you.' },
   { t: 'Challenged Athletes Foundation', u: 'https://www.challengedathletes.org', x: 'Grants for adaptive sports equipment and coaching.' },
-  { q: 'adaptive fitness gym', t: 'Accessible gyms & adaptive fitness near you', x: 'Look for staff trained in adaptive exercise and wheelchair-accessible equipment.', d: MOBILITY }
+  { q: 'adaptive fitness gym', t: 'Accessible gyms & adaptive fitness near you', x: 'Look for staff trained in adaptive exercise and wheelchair-accessible equipment.', d: MOBILITY },
+  { t: 'CDC: Physical activity for people with disability', u: 'https://www.cdc.gov/disability-and-health/articles-documents/physical-activity-for-people-with-disability.html', x: 'How much activity helps, and ways to get it with a disability.' },
+  { t: 'Harvard Health: Exercise and fitness', u: 'https://www.health.harvard.edu/topics/exercise-and-fitness', x: 'Harvard Medical School guidance, including chair-based exercise.' }
  ]},
  { cat: 'weight', title: 'Weight & nutrition', icon: '🥗', items: [
   { t: 'Nutrition and spinal cord injury', u: 'https://msktc.org/sci/factsheets/nutrition-and-spinal-cord-injury', x: 'Calorie needs often drop after SCI. How to eat for healthy weight, skin, bowel and bladder.', d: ['sci','tm'] },
   { t: 'Find a registered dietitian', u: 'https://www.eatright.org/find-a-nutrition-expert', x: 'A dietitian can build a weight plan that fits your body, activity level, and medicines. Many are covered by insurance.' },
   { t: 'NCHPAD — healthy living programs', u: 'https://www.nchpad.org', x: 'Free nutrition and weight programs designed for people with disabilities.' },
   { t: 'MyPlate', u: 'https://www.myplate.gov', x: 'Simple, free tools for planning balanced meals.' },
-  { t: 'Bone loss after spinal cord injury', u: 'https://msktc.org/sci/factsheets/bone-loss-after-spinal-cord-injury', x: 'Why bones thin after SCI, and how nutrition and activity help.', d: ['sci','tm'] }
+  { t: 'Bone loss after spinal cord injury', u: 'https://msktc.org/sci/factsheets/bone-loss-after-spinal-cord-injury', x: 'Why bones thin after SCI, and how nutrition and activity help.', d: ['sci','tm'] },
+  { t: 'Nutrition.gov', u: 'https://www.nutrition.gov', x: 'U.S. Department of Agriculture hub for healthy eating and weight.' },
+  { t: 'Harvard: The Nutrition Source', u: 'https://nutritionsource.hsph.harvard.edu', x: 'Harvard School of Public Health evidence-based nutrition guidance.' }
  ]},
  { cat: 'sexual', title: 'Sexual health & relationships', icon: '❤️', items: [
   { t: 'Sexuality & sexual functioning after SCI', u: 'https://msktc.org/sci/factsheets/sexuality-sexual-functioning-after-sci', x: 'Frank, research-based answers on sex, sensation, erections, and fertility after spinal cord injury.', d: ['sci','tm','sb','ms'] },
@@ -260,14 +302,20 @@ const RESOURCES = [
   { t: 'Spasticity and spinal cord injury', u: 'https://msktc.org/sci/factsheets/spasticity-and-spinal-cord-injury', x: 'Muscle spasms can cause pain. Learn the treatment options.', d: ['sci','tm','ms','cp'] },
   { t: 'Opioids and your health', u: 'https://msktc.org/sci/factsheets/opioids-and-your-health', x: 'Safe use of opioid pain medicine and the risks to watch for.' },
   { t: 'Peripheral neuropathy (NIH)', u: 'https://www.ninds.nih.gov/health-information/disorders/peripheral-neuropathy', x: 'Plain-language information on nerve damage and nerve pain.' },
-  { t: 'U.S. Pain Foundation', u: 'https://uspainfoundation.org', x: 'Support groups and programs for people living with chronic pain.' }
+  { t: 'U.S. Pain Foundation', u: 'https://uspainfoundation.org', x: 'Support groups and programs for people living with chronic pain.' },
+  { t: 'Mayo Clinic: Peripheral neuropathy', u: 'https://www.mayoclinic.org/diseases-conditions/peripheral-neuropathy/symptoms-causes/syc-20352061', x: 'Burning, tingling and stabbing nerve pain: causes and treatments.' },
+  { t: 'Harvard Health: Pain', u: 'https://www.health.harvard.edu/topics/pain', x: 'Harvard Medical School articles on managing chronic pain.' },
+  { t: 'NIH (NCCIH): Chronic pain and complementary approaches', u: 'https://www.nccih.nih.gov/health/chronic-pain-what-you-need-to-know', x: 'What the evidence says about yoga, meditation, acupuncture, supplements and more.' }
  ]},
  { cat: 'uti', title: 'Bladder health & preventing UTIs', icon: '💧', items: [
   { t: 'Urinary tract infection and spinal cord injury', u: 'https://msktc.org/sci/factsheets/urinary-tract-infection-and-spinal-cord-injury', x: 'UTI warning signs can look different after SCI. Learn the signs, prevention, and when to call the doctor.', d: ['sci','tm','sb','ms','other','unsure'] },
   { t: 'Bladder management options after SCI', u: 'https://msktc.org/sci/factsheets/bladder-management-options-following-sci', x: 'Catheters and other methods — pros, cons, and infection risk of each.', d: ['sci','tm','sb','ms'] },
   { t: 'Surgical options for bladder management', u: 'https://msktc.org/sci/factsheets/surgical-alternatives-bladder-management-following-sci', x: 'When surgery may make bladder care easier.', d: ['sci','tm','sb'] },
   { t: 'Bladder infection (UTI) in adults — NIH', u: 'https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-infection-uti-in-adults', x: 'Symptoms, causes, treatment and prevention of UTIs.' },
-  { t: 'Bowel function after SCI', u: 'https://msktc.org/sci/factsheets/bowel-function-after-spinal-cord-injury', x: 'A good bowel routine also helps protect against bladder infections.', d: ['sci','tm','sb'] }
+  { t: 'Bowel function after SCI', u: 'https://msktc.org/sci/factsheets/bowel-function-after-spinal-cord-injury', x: 'A good bowel routine also helps protect against bladder infections.', d: ['sci','tm','sb'] },
+  { t: 'Mayo Clinic: Urinary tract infection', u: 'https://www.mayoclinic.org/diseases-conditions/urinary-tract-infection/symptoms-causes/syc-20353447', x: 'Symptoms, catheter-related risk and prevention from Mayo Clinic.' },
+  { t: 'Mayo Clinic: Bedsores (pressure ulcers)', u: 'https://www.mayoclinic.org/diseases-conditions/bed-sores/symptoms-causes/syc-20355893', x: 'Where pressure injuries form for wheelchair users and how to prevent them.', d: MOBILITY },
+  { t: 'MedlinePlus: Urinary tract infections', u: 'https://medlineplus.gov/urinarytractinfections.html', x: 'National Library of Medicine guide to UTIs.' }
  ]},
  { cat: 'legal', title: 'Legal help', icon: '⚖️', items: [
   { t: 'NOSSCR — Social Security disability lawyers', u: 'https://www.nosscr.org', x: 'Find lawyers who handle SSDI/SSI claims. Fees are capped by law and usually paid only if you win.' },
@@ -284,14 +332,17 @@ const RESOURCES = [
   { t: 'Psychology Today therapist finder', u: 'https://www.psychologytoday.com/us/therapists', x: 'Filter by insurance, specialty (chronic illness, disability), and telehealth.' },
   { t: 'AAMFT — family & couples therapists', u: 'https://www.aamft.org', x: 'Find a marriage and family therapist. A new disability changes the whole family.' },
   { t: 'NAMI HelpLine', u: 'https://www.nami.org/help', ph: '1-800-950-6264', x: 'Free mental health information and referrals.' },
-  { t: 'Open Path Collective', u: 'https://openpathcollective.org', x: 'Lower-cost therapy sessions if money is tight.' }
+  { t: 'Open Path Collective', u: 'https://openpathcollective.org', x: 'Lower-cost therapy sessions if money is tight.' },
+  { t: 'NIMH: Depression', u: 'https://www.nimh.nih.gov/health/topics/depression', x: 'National Institute of Mental Health: signs, treatment and how to find help.' },
+  { t: 'Mental Health America: Find support groups', u: 'https://www.mhanational.org/find-support-groups', x: 'Online and in-person peer support groups.' }
  ]},
  { cat: 'caregiver', title: 'Family & caregivers', icon: '👪', items: [
   { t: 'Family Caregiver Alliance', u: 'https://www.caregiver.org', x: 'Guides and support for family caregivers.' },
   { t: 'ARCH Respite locator', u: 'https://archrespite.org', x: 'Find short-term breaks (respite care) for family caregivers.' },
   { t: 'Caregiver Action Network', u: 'https://www.caregiveraction.org', x: 'Help line and tools for family caregivers.' },
   { t: 'Well Spouse Association', u: 'https://wellspouse.org', x: 'Peer support for spouses and partners who are caregivers.' },
-  { t: 'CaringBridge', u: 'https://www.caringbridge.org', x: 'A free page to update friends and family in one place and organize help.' }
+  { t: 'CaringBridge', u: 'https://www.caringbridge.org', x: 'A free page to update friends and family in one place and organize help.' },
+  { t: 'National Institute on Aging: Caregiving', u: 'https://www.nia.nih.gov/health/caregiving', x: 'NIH worksheets and guides for family caregivers of any age.' }
  ]},
  { cat: 'home', title: 'Home accessibility', icon: '🚪', items: [
   { t: 'ADA Standards for Accessible Design', u: 'https://www.ada.gov/law-and-regs/design-standards/', x: 'The official measurements for ramps, doors, bathrooms and turning space. A good guide for home changes too.' },
@@ -308,7 +359,9 @@ const RESOURCES = [
   { t: 'Medicare equipment supplier finder', u: 'https://www.medicare.gov/medical-equipment-suppliers', x: 'Suppliers that accept Medicare in your area.' },
   { t: 'AT3 Center — borrow & reuse equipment', u: 'https://www.at3center.net', x: 'State programs that lend, demonstrate, and give away reused equipment.' },
   { t: 'ALS Association equipment loans', u: 'https://www.als.org', x: 'Many chapters loan wheelchairs and communication devices.', d: ['als'] },
-  { t: 'Amputee Coalition — prosthetic info', u: 'https://www.amputee-coalition.org', x: 'Learn about prosthetic options and your insurance rights.', d: ['amp'] }
+  { t: 'Amputee Coalition — prosthetic info', u: 'https://www.amputee-coalition.org', x: 'Learn about prosthetic options and your insurance rights.', d: ['amp'] },
+  { t: 'Johns Hopkins: Spinal cord injury rehabilitation', u: 'https://hopkinsmedicine.org/physical-medicine-rehabilitation/specialty-areas/neuro-rehab/spinal-cord-rehab', x: 'Johns Hopkins rehab program, including equipment and seating.', d: ['sci','tm'] },
+  { t: 'Cleveland Clinic: Spinal cord injury care', u: 'https://my.clevelandclinic.org/services/spinal-cord-injury-care', x: 'Cleveland Clinic rehab team and services for SCI.', d: ['sci','tm'] }
  ]},
  { cat: 'clothing', title: 'Adaptive clothing & shoes', icon: '👕', items: [
   { t: 'Tommy Hilfiger Adaptive', u: 'https://usa.tommy.com/en/tommy-adaptive', x: 'Magnetic closures, seated-fit pants, easy-open styles.' },
@@ -325,7 +378,8 @@ const RESOURCES = [
   { t: 'TSA Cares (airport help)', u: 'https://www.tsa.gov/travel/passenger-support', ph: '1-855-787-2227', x: 'Call ahead for help through airport security.' },
   { t: 'Amtrak accessible travel', u: 'https://www.amtrak.com/accessible-travel-services', x: 'Accessible seating, discounts and boarding help on trains.' },
   { t: 'Wheelchair Travel', u: 'https://wheelchairtravel.org', x: 'Detailed accessible travel guides written by a wheelchair user.', d: MOBILITY },
-  { t: 'National Parks Access Pass', u: 'https://www.nps.gov/planyourvisit/passes.htm', x: 'Free lifetime pass to national parks for people with permanent disabilities.' }
+  { t: 'National Parks Access Pass', u: 'https://www.nps.gov/planyourvisit/passes.htm', x: 'Free lifetime pass to national parks for people with permanent disabilities.' },
+  { t: 'U.S. DOT: Air travel rights for passengers with disabilities', u: 'https://www.transportation.gov/airconsumer/passengers-disabilities', x: 'What airlines must do for wheelchair users, and how to complain.' }
  ]},
  { cat: 'meds', title: 'Medicine help', icon: '💊', items: [
   { t: 'MedlinePlus drug information', u: 'https://medlineplus.gov/druginformation.html', x: 'Plain-language guides to medicines from the National Library of Medicine.' },
