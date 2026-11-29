@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF5E8"/><stop offset="1" stop-color="#EFE3C9"/></linearGradient>
+    <radialGradient id="tileShade" cx=".5" cy=".42" r=".62"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#8A6A2E" stop-opacity=".1"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E2A47"/><stop offset=".55" stop-color="#1C4C7A"/><stop offset="1" stop-color="#2F6FA8"/></linearGradient>
+    <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE6B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE6B0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F86C6"/><stop offset="1" stop-color="#2A64A0"/></linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E6FB0"/><stop offset="1" stop-color="#1F5290"/></linearGradient>
+    <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21599A"/><stop offset="1" stop-color="#163F75"/></linearGradient>
+    <linearGradient id="h4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173F73"/><stop offset="1" stop-color="#0E2C55"/></linearGradient>
+    <linearGradient id="road" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFF8EA"/><stop offset="1" stop-color="#F6E7C4"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0A1E36" flood-opacity=".35"/></filter>
+    <filter id="discShadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#6B5024" flood-opacity=".28"/></filter>
+    <clipPath id="disc"><circle cx="512" cy="512" r="372"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#tile)"/>
+  <rect width="1024" height="1024" fill="url(#tileShade)"/>
+  <circle cx="512" cy="512" r="384" fill="#E4D4B2" filter="url(#discShadow)"/>
+  <g clip-path="url(#disc)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+    <circle cx="616" cy="292" r="210" fill="url(#sunGlow)"/>
+    <circle cx="616" cy="292" r="62" fill="#FBEFD3"/>
+    <path d="M100 372 C 240 307 360 322 470 357 S 700 322 924 282 V 924 H 100 Z" fill="url(#h1)" opacity=".95"/>
+    <path d="M100 442 C 230 392 380 412 520 447 S 780 412 924 372 V 924 H 100 Z" fill="url(#h2)" filter="url(#soft)"/>
+    <path d="M100 532 C 260 482 420 502 560 542 S 800 512 924 472 V 924 H 100 Z" fill="url(#h3)" filter="url(#soft)"/>
+    <path d="M100 632 C 280 582 450 602 600 642 S 820 622 924 587 V 924 H 100 Z" fill="url(#h4)" filter="url(#soft)"/>
+    <path d="M642.4 1618.9 L645.3 1557.2 L648.0 1498.6 L650.5 1442.8 L652.8 1389.8 L654.9 1339.4 L656.8 1291.5 L658.6 1246.0 L660.1 1202.9 L661.5 1161.9 L662.7 1123.0 L663.7 1086.1 L664.5 1051.1 L665.1 1017.9 L665.6 986.4 L665.8 956.7 L665.9 928.5 L665.8 901.8 L665.5 876.6 L665.0 852.8 L664.2 830.2 L663.3 808.9 L662.1 788.8 L660.7 769.8 L659.1 751.8 L657.2 734.8 L655.1 718.8 L652.7 703.6 L650.0 689.2 L647.1 675.5 L643.8 662.6 L640.2 650.2 L636.4 638.4 L632.1 627.2 L627.5 616.4 L622.6 606.0 L617.3 596.1 L611.7 586.5 L605.6 577.3 L599.3 568.3 L592.5 559.7 L585.4 551.4 L578.0 543.4 L570.2 535.7 L562.2 528.2 L554.0 521.1 L545.6 514.3 L537.1 507.7 L528.6 501.4 L520.2 495.4 L512.1 489.6 L504.3 484.1 L497.1 478.8 L490.6 473.8 L485.0 469.1 L480.4 464.6 L477.2 460.3 L475.5 456.3 L475.4 452.3 L477.1 448.2 L506.2 448.2 L506.0 452.3 L507.6 456.3 L510.9 460.3 L515.8 464.6 L522.1 469.1 L529.6 473.8 L538.1 478.8 L547.4 484.1 L557.3 489.6 L567.7 495.4 L578.4 501.4 L589.4 507.7 L600.5 514.3 L611.6 521.1 L622.8 528.2 L633.8 535.7 L644.7 543.4 L655.5 551.4 L666.1 559.7 L676.5 568.3 L686.8 577.3 L696.9 586.5 L706.8 596.1 L716.6 606.0 L726.2 616.4 L735.7 627.2 L745.1 638.4 L754.4 650.2 L763.7 662.6 L773.0 675.5 L782.2 689.2 L791.5 703.6 L800.8 718.8 L810.3 734.8 L819.8 751.8 L829.4 769.8 L839.3 788.8 L849.3 808.9 L859.5 830.2 L870.0 852.8 L880.8 876.6 L891.9 901.8 L903.3 928.5 L915.1 956.7 L927.3 986.4 L939.9 1017.9 L953.0 1051.1 L966.6 1086.1 L980.8 1123.0 L995.5 1161.9 L1010.8 1202.9 L1026.8 1246.0 L1043.5 1291.5 L1060.9 1339.4 L1079.1 1389.8 L1098.1 1442.8 L1118.0 1498.6 L1138.8 1557.2 L1160.5 1618.9 Z" fill="url(#road)" filter="url(#soft)"/>
+    <path d="M901.4 1615.4 L892.0 1553.9 L883.0 1495.4 L874.3 1439.8 L866.0 1386.9 L857.9 1336.7 L850.2 1288.9 L842.7 1243.6 L835.5 1200.5 L828.5 1159.6 L821.7 1120.8 L815.2 1084.0 L808.8 1049.1 L802.5 1016.0 L796.4 984.7 L790.5 955.0 L784.6 926.9 L778.8 900.3 L773.1 875.2 L767.5 851.4 L761.9 828.9 L756.3 807.7 L750.7 787.6 L745.1 768.7 L739.4 750.7 L733.8 733.8 L728.0 717.8 L722.1 702.7 L716.1 688.3 L710.0 674.7 L703.8 661.8 L697.3 649.5 L690.7 637.7 L683.9 626.5 L676.9 615.7 L669.6 605.4 L662.1 595.5 L654.3 585.9 L646.2 576.7 L637.9 567.8 L629.3 559.2 L620.4 550.9 L611.3 543.0 L602.0 535.3 L592.5 527.8 L582.8 520.7 L573.0 513.9 L563.3 507.3 L553.5 501.1 L544.0 495.1 L534.7 489.3 L525.9 483.8 L517.6 478.6 L510.1 473.6 L503.6 468.8 L498.1 464.4 L494.1 460.1 L491.5 456.0 L490.7 452.1 L491.6 448.0" fill="none" stroke="#1C4C7A" stroke-opacity=".45" stroke-width="3.5" stroke-dasharray="12 16" stroke-linecap="round"/>
+  </g>
+  <circle cx="512" cy="512" r="372" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3"/>
+  <g filter="url(#soft)">
+      <circle cx="739" cy="751" r="50" fill="#FBF5E8"/>
+      <circle cx="739" cy="751" r="36" fill="#FBF5E8" stroke="#D8412F" stroke-width="11"/>
+      <circle cx="739" cy="751" r="27" fill="none" stroke="#D8412F" stroke-width="3"/>
+      <g stroke="#D8412F" stroke-width="3.5" stroke-linecap="round"><line x1="739" y1="751" x2="763.0" y2="751.0"/><line x1="739" y1="751" x2="756.0" y2="768.0"/><line x1="739" y1="751" x2="739.0" y2="775.0"/><line x1="739" y1="751" x2="722.0" y2="768.0"/><line x1="739" y1="751" x2="715.0" y2="751.0"/><line x1="739" y1="751" x2="722.0" y2="734.0"/><line x1="739" y1="751" x2="739.0" y2="727.0"/><line x1="739" y1="751" x2="756.0" y2="734.0"/></g>
+      <circle cx="739" cy="751" r="8" fill="#D8412F"/>
+      <circle cx="739" cy="751" r="3" fill="#FBF5E8"/>
+    </g>
+</svg>
