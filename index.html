@@ -21,19 +21,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Onward — wayfinding: quiet surfaces, one harbor blue, thin lines, one route line as the signature */
 :root{
   --paper:#F5F6F5; --surface:#FFFFFF; --ink:#15181B; --slate:#5A6269; --line:#E2E5E8; --line-2:#C8CDD2;
   --accent:#1F4A68; --accent-ink:#FFFFFF; --wash:#EBF0F4; --signal:#B3261E; --soon:#8A5A00; --later:#2E6A49;
   --focus:#2F7BD8; --r:14px; --tap:56px;
-  --sky-1:#CFE0EF; --sky-2:#F2F5F6; --line-a:#2F6FA8; --line-b:#2E8C83; --line-c:#B07A1E; --rider:#D8412F; --sun:#F6D58E; --road:#E7D9BA; --stars:0;
+  --sky-1:#CFE0EF; --sky-2:#F2F5F6; --line-a:#2F6FA8; --line-b:#2E8C83; --line-c:#B07A1E; --rider:mixed; --sun:#F6D58E; --road:#E7D9BA; --stars:0;
   font-size:106.25%;
 }
 html[data-size="l"]{font-size:125%} html[data-size="xl"]{font-size:150%}
-@media (prefers-color-scheme:dark){html[data-theme="auto"]{--paper:#0B1626;--surface:rgba(16,32,54,.92);--ink:#F4EEE2;--slate:#B2C2D2;--line:rgba(165,195,225,.18);--line-2:rgba(185,210,235,.36);--accent:#F3DDB0;--accent-ink:#0B1626;--wash:rgba(243,221,176,.13);--signal:#FF7A66;--soon:#F2C76E;--later:#8FD6AE;--focus:#8EC5FF;--sky-1:#071120;--sky-2:#1A3F66;--line-a:#5BA4E6;--line-b:#7FD1C6;--line-c:#F2C76E;--rider:#FF6B57;--sun:#FBEFD3;--road:#F6E7C4;--stars:1}}
-html[data-theme="dark"]{--paper:#0B1626;--surface:rgba(16,32,54,.92);--ink:#F4EEE2;--slate:#B2C2D2;--line:rgba(165,195,225,.18);--line-2:rgba(185,210,235,.36);--accent:#F3DDB0;--accent-ink:#0B1626;--wash:rgba(243,221,176,.13);--signal:#FF7A66;--soon:#F2C76E;--later:#8FD6AE;--focus:#8EC5FF;--sky-1:#071120;--sky-2:#1A3F66;--line-a:#5BA4E6;--line-b:#7FD1C6;--line-c:#F2C76E;--rider:#FF6B57;--sun:#FBEFD3;--road:#F6E7C4;--stars:1}
+@media (prefers-color-scheme:dark){html[data-theme="auto"]{--paper:#0B1626;--surface:rgba(16,32,54,.92);--ink:#F4EEE2;--slate:#B2C2D2;--line:rgba(165,195,225,.18);--line-2:rgba(185,210,235,.36);--accent:#F3DDB0;--accent-ink:#0B1626;--wash:rgba(243,221,176,.13);--signal:#FF7A66;--soon:#F2C76E;--later:#8FD6AE;--focus:#8EC5FF;--sky-1:#071120;--sky-2:#1A3F66;--line-a:#5BA4E6;--line-b:#7FD1C6;--line-c:#F2C76E;--rider:mixed;--sun:#FBEFD3;--road:#F6E7C4;--stars:1}}
+html[data-theme="dark"]{--paper:#0B1626;--surface:rgba(16,32,54,.92);--ink:#F4EEE2;--slate:#B2C2D2;--line:rgba(165,195,225,.18);--line-2:rgba(185,210,235,.36);--accent:#F3DDB0;--accent-ink:#0B1626;--wash:rgba(243,221,176,.13);--signal:#FF7A66;--soon:#F2C76E;--later:#8FD6AE;--focus:#8EC5FF;--sky-1:#071120;--sky-2:#1A3F66;--line-a:#5BA4E6;--line-b:#7FD1C6;--line-c:#F2C76E;--rider:mixed;--sun:#FBEFD3;--road:#F6E7C4;--stars:1}
 html[data-contrast="high"]{--paper:#FFFFFF;--surface:#FFFFFF;--ink:#000;--slate:#1E2327;--line:#5E666D;--line-2:#000;--accent:#0B2F48;--wash:#E3ECF3;--signal:#8A0F0A;--soon:#5A3A00;--later:#164A2D}
 html[data-contrast="high"][data-theme="dark"]{--paper:#000;--surface:#000;--ink:#fff;--slate:#E6E9EB;--line:#9AA3AA;--line-2:#fff;--accent:#CFE4F5;--accent-ink:#000;--wash:#0E2230}
 html[data-motion="reduce"] *{animation:none!important;transition:none!important}
@@ -197,6 +197,20 @@ html[data-scene="hero"] header.top{background:transparent;border-color:transpare
 .post-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 14px}
 .reply .post-body{margin-top:0}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+
+/* wordmark #29 */
+:root{--bm-a:#1D78C2;--bm-b:#13202F;--bm-c:#B87A00;--bm-tire:#1D78C2;--bm-rim:#13202F;--bm-rider:#D8412F}
+html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--bm-c:#FFC145;--bm-tire:#5CCBFF;--bm-rim:#F4EEE2;--bm-rider:#FF6B57}
+@media (prefers-color-scheme:light){html[data-theme="auto"]{--bm-a:#1D78C2;--bm-b:#13202F;--bm-c:#B87A00;--bm-tire:#1D78C2;--bm-rim:#13202F;--bm-rider:#D8412F}}
+.brandmark{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;font-size:26px}
+.bm-route{display:block;width:100%;height:auto;aspect-ratio:360/80;overflow:visible;margin-bottom:.02em}
+.bm-word{display:inline-flex;align-items:baseline;font-family:Montserrat,"Public Sans",sans-serif;font-weight:800;font-style:italic;letter-spacing:-.04em;white-space:nowrap}
+.bm-o{width:.78em;height:.78em;margin-right:.03em;transform:translateY(.06em);flex:none}
+.bm-text{background-image:linear-gradient(90deg,var(--bm-a),var(--bm-b) 55%,var(--bm-c));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.brand .brandmark{font-size:23px;margin-top:4px}
+.brand{gap:6px}
+.brand small{margin-top:auto!important;margin-bottom:4px;align-self:flex-end!important}
+.hero .brandmark{font-size:clamp(44px,13vw,64px);align-self:flex-start;margin:0 0 18px}
 @media print{nav.bottom,header.top,.no-print,.actions,.acts{display:none!important}body{padding:0;background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}}
 </style>
 </head>
@@ -204,10 +218,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <a class="skip" href="#main">Skip to content</a>
 <header class="top no-print">
   <div class="wrap">
-    <a class="brand" href="#/home" aria-label="Onward home">
-      <img src="icon-192.png" alt="" width="32" height="32">
-      Onward <small>beta</small>
-    </a>
+    <a class="brand" href="#/home" aria-label="Onward home"><span id="brandSlot"></span><small>beta</small></a>
     <span class="spacer"></span>
     <a class="iconbtn" id="meBtn" href="#/settings" aria-label="Me: my situation and settings" title="Me"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a>
     <button class="iconbtn" id="sizeBtn" aria-label="Make text bigger or smaller" title="Text size">Aa</button>
@@ -226,6 +237,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 </nav>
 <div id="live" class="sr" aria-live="polite"></div>
 <script src="scene.js"></script>
+<script src="brand.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>

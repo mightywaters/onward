@@ -56,14 +56,14 @@ for (let i = 0; i < 110; i++) {
 }
 /* riders wander the whole landscape; three of them like the road and ride it up and back down */
 const riders = [];
-for (let i = 0; i < 9; i++) {
-  const roadie = i >= 6, z = roadie ? 5 + (i - 6) * 9 : 5 + rnd() * 12;
-  riders.push({ roadie, up: i !== 7, z, x: roadie ? road(z) : (rnd() * 2 - 1) * z * 0.25, th: roadie ? 1.4 : rnd() * 6.283,
+for (let i = 0; i < 6; i++) {
+  const roadie = i >= 3, z = roadie ? 5 + (i - 3) * 9 : 5 + rnd() * 12;
+  riders.push({ roadie, up: i !== 4, z, x: roadie ? road(z) : (rnd() * 2 - 1) * z * 0.25, th: roadie ? 1.4 : rnd() * 6.283,
     v: 0.6 + rnd() * 0.35, turn: 0, spin: rnd() * 6, dir: 1 });
 }
 riders.forEach((r, i) => r.id = i);
-const MIX = ['#FFC145', '#5EEAB0', '#5CCBFF', '#B8F25C', '#FF8A3D', '#E07BFF', '#FF4D4D', '#8A5CFF', '#FF3FA4'];
-const MIX_DAY = ['#B87A00', '#16936A', '#1D78C2', '#5C8A12', '#D2621E', '#9B3FC4', '#D8412F', '#6A3FD6', '#C9306F'];
+const MIX = ['#5EEAB0', '#B8F25C', '#FFC145', '#FF5FB0', '#A77BFF', '#5CCBFF'];
+const MIX_DAY = ['#16936A', '#5C8A12', '#B87A00', '#C9306F', '#6A3FD6', '#1D78C2'];
 const stars = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.1, p: rnd() * 6.28 }));
 
 /* ---------- palette from CSS ---------- */
@@ -207,7 +207,7 @@ function step(dt) {
       const tz = r.z + (r.up ? 3 : -3); want = Math.atan2(tz - r.z, road(tz) - r.x);
     } else {
       const vis = z => Math.max(0.6, (W / 2 - 30) * z / F);
-      if (!r.placed) { r.placed = true; r.x = (rnd() * 2 - 1) * vis(r.z) * 0.85; r.v = 0.8 + rnd() * 0.4; }
+      if (!r.placed) { r.placed = true; r.x = (rnd() * 2 - 1) * vis(r.z) * 0.85; r.v = (0.8 + rnd() * 0.4) / 2; }
       if (r.wx === undefined || Math.hypot(r.wx - r.x, r.wz - r.z) < 0.9 || Math.random() < dt * 0.04) {
         r.wz = 4.5 + Math.pow(Math.random(), 1.4) * 15; const v = vis(r.wz) * 0.85; r.wx = (Math.random() * 2 - 1) * v;
       }

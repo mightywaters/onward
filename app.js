@@ -117,6 +117,7 @@ function applyPrefs() {
   if (window.OnwardScene) OnwardScene.set({ enabled: S.prefs.scene !== 'off' });
 }
 applyPrefs();
+const slot = document.getElementById('brandSlot'); if (slot && window.OnwardBrand) { slot.outerHTML = OnwardBrand.markHTML('bm-hd'); OnwardBrand.start(); }
 $('#sizeBtn').addEventListener('click', () => {
   S.prefs.size = { m: 'l', l: 'xl', xl: 'm' }[S.prefs.size] || 'm'; save(); applyPrefs();
   toast({ m: 'Text size: normal', l: 'Text size: large', xl: 'Text size: extra large' }[S.prefs.size]);
@@ -337,6 +338,7 @@ V.done = () => { S.onboarded = true; save(); location.hash = '#/home'; };
 /* ----- Welcome ----- */
 V.welcome = () => {
   main.innerHTML = `<section class="hero">
+    ${window.OnwardBrand ? OnwardBrand.markHTML('bm-hero', { rider: false }) : ''}
     
     <h1>A new road. You don't have to map it alone.</h1>
     <p class="lede">For adults who are newly disabled wheelchair users, and the people helping them. Find care near you, see only what fits your situation, and keep track of what comes next.</p>
@@ -347,8 +349,9 @@ V.welcome = () => {
     <button class="btn secondary block" id="skipAll">Look around first</button>
     <p class="muted" style="margin-top:14px;font-size:.92rem;text-align:center">Five short questions. No account. Your answers stay on this device.</p>
     </div>
-  </section>${emergencyBanner()}`;
+  </section>`;
   $('#skipAll').onclick = () => { S.onboarded = true; save(); location.hash = '#/home'; };
+  if (window.OnwardBrand) OnwardBrand.start();
   const placeHorizon = () => { const l = main.querySelector('.lede'); if (l && window.OnwardScene) OnwardScene.set({ horizonPx: l.getBoundingClientRect().bottom + 70 }); };
   requestAnimationFrame(placeHorizon); window.addEventListener('resize', placeHorizon);
   if (document.fonts) document.fonts.ready.then(placeHorizon);
@@ -369,7 +372,6 @@ V.home = () => {
   main.innerHTML = `
     <div class="page-h"><h1>One thing at a time.</h1>
     <p class="profile-line"><span>${esc(setLabel(p.setting))}</span>${p.dis.length ? '<span>' + esc(p.dis.map(disLabel).join(', ')) + '</span>' : ''}${p.zip ? '<span>' + esc(p.zip) + '</span>' : ''}<a href="#/settings">Edit</a></p></div>
-    ${emergencyBanner()}
     <section aria-labelledby="nextH" style="margin-top:8px">
       <h2 id="nextH">Your next steps</h2>
       <div class="progress" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${doneN}"><i style="width:${steps.length ? doneN / steps.length * 100 : 0}%"></i></div>
