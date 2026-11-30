@@ -793,10 +793,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan' };
+  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'plan', doctor: 'plan' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'My doctors', doctor: 'Doctor' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

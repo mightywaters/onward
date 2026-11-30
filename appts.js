@@ -15,6 +15,55 @@ const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'No date';
 const addDays = (d, n) => { const x = new Date((d || today()) + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 
+/* ---------- doctors (own pages) ---------- */
+const docs = () => (S.doctors = S.doctors || []);
+const norm = n => (n || '').toLowerCase().replace(/^dr\.?\s+/, '').replace(/\s+/g, ' ').trim();
+function docFor(name, a) {
+  let d = docs().find(x => norm(x.name) === norm(name));
+  if (!d) { d = { id: uid(), name: name.trim() }; docs().push(d); }
+  if (a) ['spec', 'phone', 'email', 'asst', 'facility', 'addr'].forEach(k => { if (!d[k] && a[k]) d[k] = a[k]; });
+  save(); return d;
+}
+function syncDocs() { list().forEach(a => { if (a.dr && a.dr.trim()) docFor(a.dr, a); }); }
+const visitsOf = d => list().filter(a => norm(a.dr) === norm(d.name)).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+V.doctors = () => {
+  syncDocs();
+  const D = docs().slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  main.innerHTML = back('#/appts', 'Appointments') + `<div class="page-h"><h1>My doctors</h1><p class="muted">Each doctor has a page with contact details and every visit with them.</p></div>
+    <button class="btn block" id="newDoc">${ic('plus')}Add a doctor</button>
+    <div class="list" style="margin-top:18px">${D.map(d => { const v = visitsOf(d); return `<a class="card appt-row" href="#/doctor/${d.id}"><div class="appt-date">${ic('user')}</div><div class="appt-main"><h3>${esc(d.name)}</h3><p class="muted">${esc([d.spec, d.facility].filter(Boolean).join(', ') || 'Tap to add details')}</p><p class="appt-steps">${v.length} visit${v.length === 1 ? '' : 's'}</p></div><span class="chev">${ic('chev')}</span></a>`; }).join('') || '<p class="muted">No doctors yet. Add one, or type a doctor\'s name in an appointment and they appear here.</p>'}</div>`;
+  $('#newDoc').onclick = () => { const d = { id: uid(), name: '' }; docs().push(d); save(); location.hash = '#/doctor/' + d.id; };
+};
+V.doctor = (id) => {
+  const d = docs().find(x => x.id === id); if (!d) return V.doctors();
+  const v = visitsOf(d), t = today();
+  const f = (k, label, type = 'text', extra = '') => `<label class="field" for="dc_${k}">${label}</label><input id="dc_${k}" data-d="${k}" type="${type}" value="${esc(d[k] || '')}" ${extra}>`;
+  const web = d.email && /^(https?:\/\/|www\.)/i.test(d.email) ? (d.email.startsWith('http') ? d.email : 'https://' + d.email) : '';
+  main.innerHTML = back('#/doctors', 'My doctors') + `
+    <section class="card appt-head"><h1 style="margin-top:0">${esc(d.name || 'New doctor')}</h1>
+      ${f('name', "Doctor's name")}
+      <label class="field" for="dc_spec">Specialty</label><select id="dc_spec" data-d="spec"><option value="">Choose…</option>${SPECS.map(s => `<option ${d.spec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <div class="appt-grid"><div>${f('phone', 'Phone', 'tel', 'inputmode="tel"')}</div><div>${f('fax', 'Fax', 'tel', 'inputmode="tel"')}</div></div>
+      ${f('email', 'Email or patient portal link')}
+      ${f('asst', 'Assistant or nurse')}
+      ${f('facility', 'Hospital or practice')}
+      ${f('addr', 'Address')}
+      <label class="field" for="dc_notes">Notes about this doctor</label><textarea id="dc_notes" data-d="notes" placeholder="Best time to call, parking, accessible entrance…">${esc(d.notes || '')}</textarea>
+      <div class="acts" style="margin-top:12px">${d.phone ? `<a class="btn small" href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">${ic('phone')}Call</a>` : ''}${d.addr ? `<a class="btn small secondary" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.addr)}" target="_blank" rel="noopener">${ic('map')}Directions</a>` : ''}${web ? `<a class="btn small secondary" href="${esc(web)}" target="_blank" rel="noopener">${ic('doc')}Portal</a>` : d.email && d.email.includes('@') ? `<a class="btn small secondary" href="mailto:${esc(d.email)}">${ic('doc')}Email</a>` : ''}</div>
+    </section>
+    <button class="btn block" id="docAppt">${ic('plus')}New appointment with ${esc(d.name || 'this doctor')}</button>
+    <h2 style="margin-top:24px">Visits</h2>
+    <div class="list">${v.map(a => `<a class="card appt-row" href="#/appt/${a.id}"><div class="appt-date"><b>${a.date ? new Date(a.date + 'T12:00:00').getDate() : '—'}</b><span>${a.date ? new Date(a.date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short' }) : ''}</span></div><div class="appt-main"><h3>${a.date >= t ? 'Upcoming' : 'Visit'}${a.time ? ', ' + esc(a.time) : ''}</h3><p class="muted">${esc(a.reason || a.said || fmtDate(a.date)).slice(0, 90)}</p></div><span class="chev">${ic('chev')}</span></a>`).join('') || '<p class="muted">No visits with this doctor yet.</p>'}</div>
+    <button class="btn secondary block" id="docDel" style="margin-top:24px">Remove this doctor</button>`;
+  main.querySelectorAll('[data-d]').forEach(i => i.addEventListener('change', () => {
+    const old = d.name; d[i.dataset.d] = i.value;
+    if (i.dataset.d === 'name' && old) list().forEach(a => { if (norm(a.dr) === norm(old)) a.dr = i.value; });
+    save(); V.doctor(d.id);
+  }));
+  $('#docAppt').onclick = () => { const a = { id: uid(), date: today(), steps: [], created: Date.now(), dr: d.name, spec: d.spec, phone: d.phone, email: d.email, asst: d.asst, facility: d.facility, addr: d.addr }; list().push(a); save(); location.hash = '#/appt/' + a.id; };
+  $('#docDel').onclick = () => { if (confirm('Remove this doctor? Their visits stay in Appointments.')) { S.doctors = docs().filter(x => x !== d); list().forEach(a => { if (norm(a.dr) === norm(d.name)) a.dr = ''; }); save(); location.hash = '#/doctors'; } };
+};
+
 /* ---------- list ---------- */
 V.appts = () => {
   const L = list().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -25,6 +74,7 @@ V.appts = () => {
     ${(a.steps || []).length ? `<p class="appt-steps">${(a.steps || []).filter(s => s.status !== 'done').length} open next step${(a.steps || []).filter(s => s.status !== 'done').length === 1 ? '' : 's'}</p>` : ''}</div><span class="chev">${ic('chev')}</span></a>`;
   main.innerHTML = `<div class="page-h"><h1>Appointments</h1><p class="muted">Notes for every visit: who you saw, what they said, and what happens next.</p></div>
     <button class="btn block" id="newAppt">${ic('plus')}New appointment</button>
+    <a class="btn block secondary" style="margin-top:10px" href="#/doctors">${ic('people')}My doctors</a>
     ${open.length ? `<h2 style="margin-top:24px">Open next steps</h2><div class="stack">${open.slice(0, 6).map(s => `<a class="appt-open" href="#/appt/${s.appt.id}"><span class="kind">${esc(STEP_TYPES[s.type] || 'Step')}</span><span class="appt-open-t">${esc(s.what || 'Untitled')}</span><span class="muted">${s.due ? 'by ' + fmtDate(s.due) : esc(s.appt.dr || '')}</span></a>`).join('')}</div>` : ''}
     ${up.length ? `<h2 style="margin-top:24px">Upcoming</h2><div class="list">${up.map(card).join('')}</div>` : ''}
     <h2 style="margin-top:24px">${up.length ? 'Past' : 'Your visits'}</h2>
@@ -45,6 +95,7 @@ V.appt = (id) => {
       </div>
       ${team.length ? `<label class="field" for="ap_team">Fill in from my care team</label><select id="ap_team"><option value="">Choose a saved person…</option>${team.map((t, i) => `<option value="${i}">${esc(t.name)}${t.role ? ' (' + esc(t.role) + ')' : ''}</option>`).join('')}</select>` : ''}
       ${f('dr', "Doctor's name", 'text', 'autocomplete="off"')}
+      ${a.dr ? `<a class="btn small secondary" style="margin:4px 0 6px" href="#/doctor/${docFor(a.dr, a).id}">${ic('user')}Open ${esc(a.dr)}'s page</a>` : ''}
       <label class="field" for="ap_spec">Specialty</label><select id="ap_spec" data-k="spec"><option value="">Choose…</option>${SPECS.map(s => `<option ${a.spec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <div class="appt-grid">
         <div>${f('phone', 'Phone', 'tel', 'inputmode="tel"')}</div><div>${f('email', 'Email or patient portal', 'text')}</div>

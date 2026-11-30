@@ -45,16 +45,19 @@ function place(svg, k, now) {
   const arm = r.querySelector('.bm-arm'); if (arm) arm.setAttribute('transform', `rotate(${Math.sin(now / 520) * 10} -0.2 -21)`);
 }
 const CYCLE = 18000, TRAVEL = 14000;
+/* keep the rider well inside the route: never parked on the start ring or under the pin */
+const K0 = .16, K1 = .84, KSTILL = .62;
+const along = t => K0 + (K1 - K0) * ease(t);
 function frame(now) {
   const marks = document.querySelectorAll('.brandmark svg.bm-route');
   const still = reduce();
   marks.forEach(svg => {
     const r = svg.querySelector('.bm-rider'); if (!r) return;
-    if (still) { place(svg, .58, 0); r.style.opacity = 1; return; }
+    if (still) { place(svg, KSTILL, 0); r.style.opacity = 1; return; }
     const t = now % CYCLE, lap = Math.floor(now / CYCLE);
     if (r.dataset.lap !== String(lap)) { r.dataset.lap = lap; const C = window.OnwardRiderColors ? OnwardRiderColors() : null; if (C) r.style.setProperty('--bm-rider', C[lap % C.length]); }
-    if (t < TRAVEL) { place(svg, ease(t / TRAVEL), now); r.style.opacity = t < 600 ? t / 600 : 1; }
-    else { place(svg, 1, now); r.style.opacity = Math.max(0, 1 - (t - TRAVEL) / 1400); }
+    if (t < TRAVEL) { place(svg, along(t / TRAVEL), now); r.style.opacity = t < 600 ? t / 600 : 1; }
+    else { place(svg, K1, now); r.style.opacity = Math.max(0, 1 - (t - TRAVEL) / 1400); }
   });
   if (!still && !document.hidden) requestAnimationFrame(frame);
 }

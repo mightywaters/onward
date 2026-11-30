@@ -1,5 +1,5 @@
 /* Onward service worker — works offline for everything except live searches. */
-const VERSION = 'onward-v20';
+const VERSION = 'onward-v21';
 const SHELL = ['./', 'index.html', 'app.js', 'data.js', 'scene.js', 'brand.js', 'board.js', 'lifemap.js', 'timeline.js', 'appts.js', 'config.js', 'manifest.json', 'zip3index.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'install.html'];
 
 self.addEventListener('install', e => {
