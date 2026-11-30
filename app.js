@@ -16,6 +16,8 @@ let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
 S.profile = Object.assign(blank().profile, S.profile);
 S.prefs = Object.assign(blank().prefs, S.prefs);
+S.profile.dis = (S.profile.dis || []).filter(d => d !== 'vision' && d !== 'hearing');
+S.pick = S.pick || {}; S.stepInfo = S.stepInfo || {};
 if (!S.prefs.v2) { if (S.prefs.theme === 'auto') S.prefs.theme = 'dark'; S.prefs.v2 = 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -123,9 +125,15 @@ $('#sizeBtn').addEventListener('click', () => {
   toast({ m: 'Text size: normal', l: 'Text size: large', xl: 'Text size: extra large' }[S.prefs.size]);
 });
 
+/* alphabetical, ignoring a leading "The", "r/" or punctuation */
+const sortKey = s => String(s || '').replace(/^(the\s+|r\/)/i, '').replace(/^[^a-z0-9]+/i, '').toLowerCase();
+const byName = k => (a, b) => sortKey(a[k]).localeCompare(sortKey(b[k]), undefined, { numeric: true });
+
 /* ---------------- relevance ---------------- */
+/* my conditions plus related ones, so newer conditions still match the right resources */
+function myDis() { const out = new Set(); (S.profile.dis || []).forEach(id => { out.add(id); ((DISABILITIES.find(d => d.id === id) || {}).f || []).forEach(x => out.add(x)); }); return [...out]; }
 function disMatch(list) {
-  const mine = S.profile.dis;
+  const mine = myDis();
   if (S.showAll || !list || !mine.length || mine.includes('unsure')) return true;
   return list.some(d => mine.includes(d));
 }
@@ -140,7 +148,7 @@ function relStep(st) {
   if (st.age && st.age !== S.profile.age) return false;
   if (st.s && S.profile.setting && !st.s.includes(S.profile.setting)) return false;
   if (st.acc && S.profile.cause === 'illness') return false;
-  if (st.d && S.profile.dis.length && !S.profile.dis.includes('unsure') && !st.d.some(d => S.profile.dis.includes(d))) return false;
+  if (st.d && S.profile.dis.length && !S.profile.dis.includes('unsure') && !st.d.some(d => myDis().includes(d))) return false;
   return true;
 }
 function mySteps() {
@@ -407,11 +415,14 @@ V.urgent = () => {
 /* ----- Find care ----- */
 V.care = (id) => {
   if (id) return V.careCat(id);
-  const order = c => (c.d && !disMatch(c.d)) ? 1 : 0;
-  const cats = CARE.slice().sort((a, b) => order(a) - order(b));
+  const all = CARE.slice().sort(byName('title'));
+  const fit = all.filter(c => !c.d || disMatch(c.d)), more = all.filter(c => c.d && !disMatch(c.d));
+  const rowC = c => `<a class="row-btn" href="#/care/${c.id}"><span class="ico" aria-hidden="true">${icFor(c.icon)}</span><span class="txt"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></span><span class="chev" aria-hidden="true">${ic('chev')}</span></a>`;
   main.innerHTML = `<h1>Find care near you</h1>
     ${zipBox()}
-    <div class="list">${cats.map(c => `<a class="row-btn" href="#/care/${c.id}"><span class="ico" aria-hidden="true">${icFor(c.icon)}</span><span class="txt"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></span><span class="chev" aria-hidden="true">${ic('chev')}</span></a>`).join('')}</div>
+    ${more.length ? '<h2 style="margin-top:18px">For your situation (A–Z)</h2>' : ''}
+    <div class="list">${fit.map(rowC).join('')}</div>
+    ${more.length ? `<h2 style="margin-top:22px">Other kinds of care (A–Z)</h2><div class="list">${more.map(rowC).join('')}</div>` : ''}
     <p class="foot">Listings come from the national NPI provider registry (CMS, via the National Library of Medicine). Registry details can be out of date, so call before you go. For quality ratings, use <a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noopener">Medicare Care Compare</a>.</p>`;
   wireZipBox();
 };
@@ -505,7 +516,7 @@ function showAllToggle() {
 function wireAllToggle(rerender) { const b = $('#allTog'); if (b) b.onclick = () => { S.showAll = !S.showAll; save(); rerender(); }; }
 V.resources = (cat) => {
   if (cat) return V.resCat(cat);
-  const cats = visibleCats();
+  const cats = visibleCats().slice().sort(byName('title'));
   main.innerHTML = `<h1>Resources for you</h1>${showAllToggle()}
     <div class="list">${cats.map(c => { const n = c.items.filter(relItem).length; return `<a class="row-btn" href="#/resources/${c.cat}"><span class="ico" aria-hidden="true">${icFor(c.icon)}</span><span class="txt"><b>${esc(c.title)}</b><span>${n} resource${n === 1 ? '' : 's'}</span></span><span class="chev" aria-hidden="true">${ic('chev')}</span></a>`; }).join('')}
     <a class="row-btn" href="#/meds"><span class="ico" aria-hidden="true">${ic('search')}</span><span class="txt"><b>Look up a medicine</b><span>Plain-language guides to your prescriptions</span></span><span class="chev">${ic('chev')}</span></a></div>`;
@@ -515,7 +526,7 @@ V.resCat = async (catId) => {
   const c = RESOURCES.find(r => r.cat === catId); if (!c) return V.resources();
   const z = S.profile.zip ? await lookupZip(S.profile.zip).catch(() => null) : null;
   const place = z ? `${z[2]} ${z[3]}` : '';
-  const items = c.items.filter(relItem);
+  const items = c.items.filter(relItem).slice().sort(byName('t'));
   main.innerHTML = back('#/resources', 'All resources') + `<h1>${esc(c.title)}</h1>
     ${c.local && !place ? '<p class="banner" style="border-color:var(--brand)">Add your zip code under "Me" to search near you.</p>' : ''}
     ${showAllToggle()}
@@ -613,42 +624,121 @@ function wireSteps(root, rerender) {
   });
 }
 const myStepsById = () => Object.fromEntries(mySteps().map(s => [s.id, s]));
-let planFilter = 'open';
+/* two clear groups: medical care & setup vs. learning, rights & everyday life */
+const MED = new Set(['dx','seating','emerg','counsel','nerve','move','function','sex','diet','drive','annual','h-pmr','h-choose','h-auth','h-family','a-train','a-dme','a-homeeval','a-dc','s-acute','n-therapy','o-follow','o-therapy','o-care','o-mods','als-clinic','ms-dmt','amp-pros','tbi-neuro','stroke-speech']);
+const GROUPS = {
+  med: ['Medical care & setup', 'Doctors, therapy, equipment, and getting your care and home set up.'],
+  life: ['Learn, rights & everyday life', 'What to learn, your rights, benefits, money, paperwork, family and work.']
+};
+const grpOf = s => s.custom ? (s.g || 'life') : (MED.has(s.id) ? 'med' : 'life');
+const CK_STATUS = [['todo', 'To do'], ['doing', 'Working on it'], ['waiting', 'Waiting to hear back'], ['done', 'Done']];
+const info = id => (S.stepInfo[id] = S.stepInfo[id] || {});
+let planSub = null, ckFilter = 'todo';
 V.plan = (tab) => {
   tab = tab || 'steps';
-  const tabs = [['steps', 'Steps'], ['appts', 'Appointments'], ['equip', 'Equipment'], ['team', 'Care team'], ['meds', 'Medicines'], ['qs', 'Questions']];
+  const tabs = [['steps', 'Checklist'], ['appts', 'Appointments'], ['equip', 'Equipment'], ['team', 'Care team'], ['meds', 'Medicines'], ['qs', 'Questions']];
   main.innerHTML = `<h1>My plan</h1>
     <div class="tabs" role="tablist">${tabs.map(t => `<a class="chip" role="tab" aria-selected="${t[0] === tab}" href="${t[0] === 'appts' ? '#/appts' : '#/plan/' + t[0]}">${t[1]}</a>`).join('')}</div>
     <div id="planBody"></div>
     <div class="inputrow no-print" style="margin-top:12px"><a class="btn secondary" style="flex:1" href="#/print">${ic('print')}Print or save as PDF</a><button class="btn secondary" style="flex:1" id="sharePlan">${ic('share')}Share</button></div>`;
   $('#sharePlan').onclick = sharePlan;
-  ({ steps: planSteps, equip: planEquip, team: planTeam, meds: planMeds, qs: planQs })[tab] ? ({ steps: planSteps, equip: planEquip, team: planTeam, meds: planMeds, qs: planQs })[tab]() : planSteps();
+  const fns = { steps: planSteps, equip: planEquip, team: planTeam, meds: planMeds, qs: planQs };
+  (fns[tab] || planSteps)();
 };
+function pickRow(s) {
+  const on = !!S.pick[s.id];
+  return `<div class="card step pickrow ${on ? 'picked' : ''}" data-pick="${esc(s.id)}">
+    <button class="check" role="checkbox" aria-checked="${on}" aria-label="Important to me: ${esc(s.t)}">${on ? ic('check') : ''}</button>
+    <div class="body"><span class="pill p-${s.p}">${PRI[s.p]}</span>${s.done ? ' <span class="muted" style="font-size:.85rem">· Done</span>' : ''}<b>${esc(s.t)}</b>${s.x ? `<p class="muted">${esc(s.x)}</p>` : ''}
+      <div class="actions"><button class="btn small secondary" data-pk>${on ? ic('check') + 'In my checklist' : ic('plus') + 'Add to my checklist'}</button><button class="btn small secondary" data-hide>${s.custom ? 'Delete' : 'Not for me'}</button></div></div></div>`;
+}
+const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+function ckSummary(s) {
+  const i = S.stepInfo[s.id] || {}; const st = s.done ? 'done' : (i.status || 'todo');
+  return [CK_STATUS.find(x => x[0] === st)[1], i.due && 'Due ' + fmtD(i.due), i.who && 'Helping: ' + i.who, i.contact && i.contact, i.ref && 'Ref ' + i.ref].filter(Boolean).join(' · ');
+}
+function ckRow(s) {
+  const i = S.stepInfo[s.id] || {}, st = s.done ? 'done' : (i.status || 'todo'), k = 'ck_' + s.id.replace(/[^a-z0-9]/gi, '');
+  const f = (key, label, type = 'text', extra = '') => `<label class="field" for="${k}_${key}">${label}</label><input id="${k}_${key}" type="${type}" data-ik="${key}" value="${esc(i[key] || '')}" ${extra}>`;
+  return `<article class="card ck ${s.done ? 'done' : ''}" data-ck="${esc(s.id)}">
+    <div class="step">
+      <button class="check" role="checkbox" aria-checked="${s.done}" aria-label="Done: ${esc(s.t)}">${s.done ? ic('check') : ''}</button>
+      <details class="ck-d" ${i.open ? 'open' : ''}><summary><span class="pill p-${s.p}">${PRI[s.p]}</span><b>${esc(s.t)}</b><span class="ck-sum">${esc(ckSummary(s))}</span><span class="ck-hint">${ic('chev')}Tap to fill in</span></summary>
+        <div class="ck-form">
+          ${s.x ? `<p class="muted" style="margin-top:0">${esc(s.x)}</p>` : ''}
+          <p class="field" style="margin-bottom:6px">Status</p>
+          <div class="seg" role="group" aria-label="Status">${CK_STATUS.map(x => `<button class="chip" data-cs="${x[0]}" aria-pressed="${st === x[0]}">${x[1]}</button>`).join('')}</div>
+          <div class="appt-grid" style="margin-top:12px"><div>${f('due', 'Do by', 'date')}</div><div>${f('who', "Who's helping")}</div></div>
+          <div class="appt-grid"><div>${f('contact', 'Who to contact')}</div><div>${f('phone', 'Phone', 'tel', 'inputmode="tel"')}</div></div>
+          ${f('ref', 'Reference, case or confirmation number')}
+          <label class="field" for="${k}_notes">Notes</label><textarea id="${k}_notes" data-ik="notes" placeholder="What happened, what they said, what's next">${esc(i.notes || '')}</textarea>
+          <div class="inputrow" style="margin:6px 0 4px">${micButton(k + '_notes', false)}</div>
+          <div class="actions">
+            ${i.phone ? `<a class="btn small" href="tel:${esc(i.phone.replace(/[^\d+]/g, ''))}">${ic('phone')}Call</a>` : ''}
+            <button class="btn small secondary" data-cycle>Priority: ${PRI[s.p]}</button>
+            <button class="btn small secondary" data-unpick>Remove from checklist</button>
+          </div>
+        </div></details>
+    </div></article>`;
+}
 function planSteps() {
   const body = $('#planBody'); const all = mySteps();
-  const f = { open: s => !s.done, now: s => !s.done && s.p === 'now', soon: s => !s.done && s.p === 'soon', later: s => !s.done && s.p === 'later', done: s => s.done }[planFilter];
-  const list = all.filter(f);
+  const picked = all.filter(s => S.pick[s.id]);
+  if (!planSub) planSub = picked.length ? 'mine' : 'med';
+  const subs = [['mine', 'My checklist', picked.length], ['med', GROUPS.med[0], all.filter(s => grpOf(s) === 'med').length], ['life', GROUPS.life[0], all.filter(s => grpOf(s) === 'life').length]];
   const hiddenN = Object.keys(S.hidden).length;
-  body.innerHTML = `<p class="muted">Steps for: ${esc(setLabel(S.profile.setting))}. Tap the box when done. Tap "Priority" to move a step between Now, Soon and Later.</p>
-    <div class="chips" role="group" aria-label="Filter">${[['open', 'To do'], ['now', 'Now'], ['soon', 'Soon'], ['later', 'Later'], ['done', 'Done']].map(x => `<button class="chip" data-f="${x[0]}" aria-pressed="${planFilter === x[0]}">${x[1]} (${all.filter({ open: s => !s.done, now: s => !s.done && s.p === 'now', soon: s => !s.done && s.p === 'soon', later: s => !s.done && s.p === 'later', done: s => s.done }[x[0]]).length})</button>`).join('')}</div>
-    <div class="stack" style="margin-top:14px">${list.map(stepRow).join('') || '<p class="muted" style="padding:16px 18px;margin:0">Nothing here.</p>'}</div>
-    <details class="card no-print"><summary>Add my own step</summary>
-      <label class="field" for="newStep">What do you need to do?</label><input id="newStep" type="text">
-      <p class="muted" style="margin-top:10px">Priority</p><div class="seg">${['now', 'soon', 'later'].map(p => `<button class="chip" data-np="${p}" aria-pressed="${p === 'soon'}">${PRI[p]}</button>`).join('')}</div>
-      <p style="margin-top:12px"><button class="btn block" id="addStep">Add step</button></p></details>
-    ${hiddenN ? `<p><button class="btn secondary small" id="unhide">Bring back ${hiddenN} hidden step${hiddenN > 1 ? 's' : ''}</button></p>` : ''}`;
-  body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { planFilter = b.dataset.f; planSteps(); });
-  let np = 'soon';
-  body.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { np = b.dataset.np; body.querySelectorAll('[data-np]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  $('#addStep').onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; S.custom.push({ id: 'c' + uid(), t: v, p: np }); save(); toast('Step added'); planSteps(); };
+  let html = `<div class="tabs subtabs" role="tablist" aria-label="Checklist sections">${subs.map(x => `<button class="chip" role="tab" data-sub="${x[0]}" aria-selected="${planSub === x[0]}">${x[1]} (${x[2]})</button>`).join('')}</div>`;
+  if (planSub === 'mine') {
+    const todo = picked.filter(s => !s.done), done = picked.filter(s => s.done);
+    const show = ckFilter === 'done' ? done : todo;
+    html += `<p class="muted">Your chosen tasks in one place. Tap a task to fill in dates, contacts and notes. Tap the box when it's done.</p>
+      ${picked.length ? `<div class="chips" role="group" aria-label="Show"><button class="chip" data-ckf="todo" aria-pressed="${ckFilter === 'todo'}">To do (${todo.length})</button><button class="chip" data-ckf="done" aria-pressed="${ckFilter === 'done'}">Done (${done.length})</button></div>` : ''}
+      ${['med', 'life'].map(g => { const L = show.filter(s => grpOf(s) === g); return L.length ? `<h2 class="ck-h">${GROUPS[g][0]}</h2><div class="list">${L.map(ckRow).join('')}</div>` : ''; }).join('')}
+      ${!picked.length ? `<div class="card"><p style="margin-top:0"><b>Your checklist is empty.</b></p><p class="muted">Open <b>${GROUPS.med[0]}</b> or <b>${GROUPS.life[0]}</b> and check the tasks that matter to you. They'll gather here.</p><div class="list"><button class="btn block" data-go="med">See ${GROUPS.med[0]}</button><button class="btn secondary block" data-go="life">See ${GROUPS.life[0]}</button></div></div>` : (!show.length ? `<p class="muted">${ckFilter === 'done' ? 'Nothing finished yet.' : 'Everything on your checklist is done.'}</p>` : '')}
+      <details class="card no-print"><summary>Add my own task</summary>
+        <label class="field" for="newStep">What do you need to do?</label><input id="newStep" type="text">
+        <p class="field" style="margin-top:12px">Which list?</p><div class="seg">${['med', 'life'].map(g => `<button class="chip" data-ng="${g}" aria-pressed="${g === 'med'}">${GROUPS[g][0]}</button>`).join('')}</div>
+        <p class="field" style="margin-top:12px">Priority</p><div class="seg">${['now', 'soon', 'later'].map(p => `<button class="chip" data-np="${p}" aria-pressed="${p === 'soon'}">${PRI[p]}</button>`).join('')}</div>
+        <p style="margin-top:12px"><button class="btn block" id="addStep">Add task</button></p></details>`;
+  } else {
+    const g = planSub, L = all.filter(s => grpOf(s) === g), notYet = L.filter(s => !S.pick[s.id]);
+    html += `<p class="muted">${GROUPS[g][1]} Steps for: ${esc(setLabel(S.profile.setting))}. Check what's important to you and it moves into <b>My checklist</b>.</p>
+      ${notYet.length ? `<p><button class="btn secondary small" id="pickAll">${ic('plus')}Add all ${notYet.length} to my checklist</button></p>` : ''}
+      ${['now', 'soon', 'later'].map(p => { const P = L.filter(s => s.p === p); return P.length ? `<h2 class="ck-h">${PRI[p]}</h2><div class="stack">${P.map(pickRow).join('')}</div>` : ''; }).join('')}
+      ${hiddenN ? `<p><button class="btn secondary small" id="unhide">Bring back ${hiddenN} hidden step${hiddenN > 1 ? 's' : ''}</button></p>` : ''}`;
+  }
+  body.innerHTML = html;
+  body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { planSub = b.dataset.sub; planSteps(); say(b.textContent); });
+  body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { planSub = b.dataset.go; planSteps(); });
+  body.querySelectorAll('[data-ckf]').forEach(b => b.onclick = () => { ckFilter = b.dataset.ckf; planSteps(); });
+  const pa = $('#pickAll'); if (pa) pa.onclick = () => { all.filter(s => grpOf(s) === planSub).forEach(s => S.pick[s.id] = true); save(); toast('Added to My checklist'); planSteps(); };
   const u = $('#unhide'); if (u) u.onclick = () => { S.hidden = {}; save(); planSteps(); };
-  wireSteps(body, planSteps);
+  body.querySelectorAll('[data-pick]').forEach(el => {
+    const id = el.dataset.pick;
+    const tog = () => { if (S.pick[id]) delete S.pick[id]; else S.pick[id] = true; save(); say(S.pick[id] ? 'Added to My checklist' : 'Removed from My checklist'); planSteps(); };
+    el.querySelector('.check').onclick = tog; el.querySelector('[data-pk]').onclick = tog;
+    el.querySelector('[data-hide]').onclick = () => { const ci = S.custom.findIndex(x => x.id === id); if (ci >= 0) S.custom.splice(ci, 1); else S.hidden[id] = true; delete S.pick[id]; save(); toast('Removed from your plan'); planSteps(); };
+  });
+  body.querySelectorAll('[data-ck]').forEach(el => {
+    const id = el.dataset.ck, I = info(id);
+    el.querySelector('.check').onclick = () => { S.done[id] = !S.done[id]; if (!S.done[id]) { delete S.done[id]; if (I.status === 'done') I.status = 'todo'; } else I.status = 'done'; save(); say(S.done[id] ? 'Marked done' : 'Marked not done'); planSteps(); };
+    const d = el.querySelector('details'); d.addEventListener('toggle', () => { I.open = d.open; save(); });
+    el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { I.status = b.dataset.cs; if (I.status === 'done') S.done[id] = true; else delete S.done[id]; save(); say('Status: ' + b.textContent); planSteps(); });
+    el.querySelectorAll('[data-ik]').forEach(i => i.addEventListener('change', () => { I[i.dataset.ik] = i.value.trim(); save(); const sm = el.querySelector('.ck-sum'); if (sm) sm.textContent = ckSummary(Object.assign({ id }, myStepsById()[id])); if (i.dataset.ik === 'phone') planSteps(); }));
+    el.querySelector('[data-cycle]').onclick = () => { const cur = (myStepsById()[id] || {}).p || 'soon'; S.prio[id] = { now: 'soon', soon: 'later', later: 'now' }[cur]; const c = S.custom.find(x => x.id === id); if (c) c.p = S.prio[id]; save(); say('Priority ' + PRI[S.prio[id]]); planSteps(); };
+    el.querySelector('[data-unpick]').onclick = () => { delete S.pick[id]; save(); toast('Removed from My checklist'); planSteps(); };
+  });
+  let np = 'soon', ng = 'med';
+  body.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { np = b.dataset.np; body.querySelectorAll('[data-np]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  body.querySelectorAll('[data-ng]').forEach(b => b.onclick = () => { ng = b.dataset.ng; body.querySelectorAll('[data-ng]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  const add = $('#addStep'); if (add) add.onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); S.pick[id] = true; save(); toast('Task added'); planSteps(); };
+  wireMics(body);
 }
 const EQS = [['need', 'Need'], ['ordered', 'Ordered'], ['have', 'Have it'], ['denied', 'Denied – appeal']];
 function planEquip() {
   const body = $('#planBody');
   const have = new Set(S.equip.map(e => e.n.toLowerCase()));
-  const sugg = EQUIP.filter(e => disMatch(e.d) && !have.has(e.n.toLowerCase()));
+  const sugg = EQUIP.filter(e => disMatch(e.d) && !have.has(e.n.toLowerCase())).sort(byName('n'));
   const counts = Object.fromEntries(EQS.map(s => [s[0], S.equip.filter(e => e.status === s[0]).length]));
   body.innerHTML = `<p class="muted">Track what you have, what you need, and what's been ordered or denied. Denials can be appealed — ask your doctor for a letter of medical necessity.</p>
     ${S.equip.length ? `<p><b>${counts.need}</b> needed, <b>${counts.ordered}</b> ordered, <b>${counts.have}</b> have, <b>${counts.denied}</b> denied</p>` : ''}
@@ -730,7 +820,7 @@ function planText() {
   const p = S.profile, st = mySteps().filter(s => !s.done);
   return [
     'MY ONWARD PLAN', `Where: ${setLabel(p.setting)}`, p.dis.length ? 'Disability: ' + p.dis.map(disLabel).join(', ') : '', '',
-    'NEXT STEPS', ...st.map(s => `[${PRI[s.p]}] ${s.t}`), '',
+    ...['med', 'life'].flatMap(g => { const L = st.filter(s => grpOf(s) === g && (S.pick[s.id] || !Object.keys(S.pick).length)); return L.length ? [GROUPS[g][0].toUpperCase(), ...L.map(s => { const i = S.stepInfo[s.id] || {}; return `[${PRI[s.p]}] ${s.t}` + [i.due && 'do by ' + i.due, i.who && 'helping: ' + i.who, i.contact && 'contact: ' + i.contact, i.phone, i.ref && 'ref ' + i.ref].filter(Boolean).map(x => '\n    ' + x).join('') + (i.notes ? '\n    Notes: ' + i.notes : ''); }), ''] : []; }),
     S.equip.length ? 'EQUIPMENT' : '', ...S.equip.map(e => `${e.n} — ${(EQS.find(x => x[0] === e.status) || [, ''])[1]}${e.vendor ? ' (' + e.vendor + ')' : ''}`), '',
     S.team.length ? 'CARE TEAM' : '', ...S.team.map(t => `${t.name}${t.role ? ', ' + t.role : ''}${t.phone ? ' — ' + t.phone : ''}`), '',
     S.meds.length ? 'MEDICINES' : '', ...S.meds.map(m => `${m.name}${m.notes ? ' — ' + m.notes : ''}`), '',
@@ -793,10 +883,10 @@ function route() {
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'plan', doctor: 'plan' };
+  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', faq: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'plan', doctor: 'plan' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'My doctors', doctor: 'Doctor' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', faq: 'Questions & answers', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'My doctors', doctor: 'Doctor' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

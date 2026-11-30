@@ -10,7 +10,7 @@ const CFG = window.ONWARD_CONFIG || {};
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
 
 const KINDS = { question: 'Question', worked: 'What worked', idea: 'Idea', story: 'My story' };
-const TOPICS = ['Wheelchairs & equipment', 'Benefits & insurance', 'Home & accessibility', 'Health & body', 'Feelings & relationships', 'Work & school', 'Getting around', 'Caregivers & family', 'Other'];
+const TOPICS = ['Benefits & insurance', 'Caregivers & family', 'Feelings & relationships', 'Getting around', 'Health & body', 'Home & accessibility', 'Wheelchairs & equipment', 'Work & school', 'Other'];
 const CRISIS = /suicid|kill myself|end (it|my life)|self[- ]?harm|want to die|don'?t want to (be here|live)|no reason to live/i;
 
 /* ---------- small device-only memory: name, what you've marked ---------- */
@@ -88,8 +88,35 @@ const guidelines = `<details class="card"><summary>Community guidelines</summary
 
 /* ---------- list ---------- */
 let filt = { kind: 'all', topic: '', q: '', mine: false };
+const commTabs = cur => `<div class="tabs" role="tablist" aria-label="Community"><a class="chip" role="tab" href="#/board" aria-selected="${cur === 'board'}">Community posts</a><a class="chip" role="tab" href="#/faq" aria-selected="${cur === 'faq'}">Questions &amp; answers (${(window.ONWARD_FAQ || []).length})</a></div>`;
+
+/* ---------- Questions & answers library ---------- */
+const fq = { q: '', topic: '' };
+V.faq = () => {
+  const F = window.ONWARD_FAQ || [], TP = window.ONWARD_FAQ_TOPICS || [];
+  main.innerHTML = `<div class="page-h"><h1>Community</h1><p class="muted">Common questions from people who are new to using a wheelchair, with plain answers.</p></div>
+    ${commTabs('faq')}
+    <label class="field" for="fqq">Search questions</label>
+    <div class="inputrow"><input id="fqq" type="search" value="${esc(fq.q)}" autocomplete="off" placeholder="Try: ramp, SSDI, cushion, pain">${micButton('fqq', false)}</div>
+    <div class="inputrow" style="margin-top:10px"><select id="fqt" aria-label="Topic"><option value="">All topics</option>${TP.map(t => `<option ${fq.topic === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    <p class="muted" id="fqn" role="status" style="margin-top:12px"></p>
+    <div id="fql" class="faq-list"></div>
+    <section class="card" style="margin-top:18px"><h2>Didn't find your question?</h2><p class="muted">Ask the community. People who've been there can answer.</p><a class="btn block" href="#/newpost">${ic('plus')}Ask a question</a></section>
+    <p class="foot">Answers are written by Onward from public sources like Medicare.gov, SSA.gov, MSKTC and national disability organizations. They're general information, not medical, legal or financial advice. Ask your own care team about your situation.</p>`;
+  const draw = () => {
+    const words = fq.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const L = F.filter(x => (!fq.topic || x.topic === fq.topic) && words.every(w => (x.q + ' ' + x.a + ' ' + x.topic).toLowerCase().includes(w)));
+    $('#fqn').textContent = `${L.length} question${L.length === 1 ? '' : 's'}${fq.topic ? ' in ' + fq.topic : ''}${words.length ? ' matching "' + fq.q.trim() + '"' : ''}`;
+    const groups = fq.topic ? [fq.topic] : TP;
+    $('#fql').innerHTML = groups.map(t => { const G = L.filter(x => x.topic === t).sort((a, b) => a.q.localeCompare(b.q)); return G.length ? `<h2 class="faq-h">${esc(t)}</h2><div class="stack">${G.map(x => `<details class="faq"><summary><span>${esc(x.q)}</span>${ic('chev')}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>` : ''; }).join('') || '<p>No questions match. Try a different word, or ask the community.</p>';
+  };
+  let tm; $('#fqq').addEventListener('input', e => { fq.q = e.target.value; clearTimeout(tm); tm = setTimeout(draw, 150); });
+  $('#fqt').onchange = e => { fq.topic = e.target.value; draw(); };
+  draw(); wireMics(main);
+};
 V.board = async () => {
-  main.innerHTML = `<div class="page-h"><h1>Community board</h1><p class="muted">Ask questions, answer them, and share what worked, from people who've been there.</p></div>
+  main.innerHTML = `<div class="page-h"><h1>Community</h1><p class="muted">Ask questions, answer them, and share what worked, from people who've been there.</p></div>
+    ${commTabs('board')}
     ${previewNote()}
     <a class="btn block" href="#/newpost">${ic('plus')}Ask or share something</a>
     <a class="row-btn card" href="#/resources/groups" style="margin-top:12px;min-height:64px"><span class="ico">${ic('people')}</span><span class="txt"><b>Find a group</b><span>Online and in-person support groups and meetups near you</span></span><span class="chev">${ic('chev')}</span></a>
