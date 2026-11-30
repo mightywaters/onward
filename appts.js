@@ -29,9 +29,10 @@ const visitsOf = d => list().filter(a => norm(a.dr) === norm(d.name)).sort((x, y
 V.doctors = () => {
   syncDocs();
   const D = docs().slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
-  main.innerHTML = back('#/appts', 'Appointments') + `<div class="page-h"><h1>My doctors</h1><p class="muted">Each doctor has a page with contact details and every visit with them.</p></div>
-    <button class="btn block" id="newDoc">${ic('plus')}Add a doctor</button>
-    <div class="list" style="margin-top:18px">${D.map(d => { const v = visitsOf(d); return `<a class="card appt-row" href="#/doctor/${d.id}"><div class="appt-date">${ic('user')}</div><div class="appt-main"><h3>${esc(d.name)}</h3><p class="muted">${esc([d.spec, d.facility].filter(Boolean).join(', ') || 'Tap to add details')}</p><p class="appt-steps">${v.length} visit${v.length === 1 ? '' : 's'}</p></div><span class="chev">${ic('chev')}</span></a>`; }).join('') || '<p class="muted">No doctors yet. Add one, or type a doctor\'s name in an appointment and they appear here.</p>'}</div>`;
+  main.innerHTML = `<div class="page-h"><h1>Care team</h1><p class="muted">Everyone helping with your care: doctors, therapists, case managers, suppliers. Each person has a page with contact details and every visit with them.</p></div>
+    <button class="btn block" id="newDoc">${ic('plus')}Add a person</button>
+    <a class="btn secondary block" style="margin-top:10px" href="#/appts">${ic('doc')}All appointments</a>
+    <div class="list" style="margin-top:18px">${D.map(d => { const v = visitsOf(d); return `<a class="card appt-row" href="#/doctor/${d.id}"><div class="appt-date">${ic('user')}</div><div class="appt-main"><h3>${esc(d.name)}</h3><p class="muted">${esc([d.spec, d.facility].filter(Boolean).join(', ') || 'Tap to add details')}</p><p class="appt-steps">${v.length} visit${v.length === 1 ? '' : 's'}</p></div><span class="chev">${ic('chev')}</span></a>`; }).join('') || '<p class="muted">No one yet. Add a person, save someone from Find care, or type a doctor\'s name in an appointment and they appear here.</p>'}</div>`;
   $('#newDoc').onclick = () => { const d = { id: uid(), name: '' }; docs().push(d); save(); location.hash = '#/doctor/' + d.id; };
 };
 V.doctor = (id) => {
@@ -39,10 +40,10 @@ V.doctor = (id) => {
   const v = visitsOf(d), t = today();
   const f = (k, label, type = 'text', extra = '') => `<label class="field" for="dc_${k}">${label}</label><input id="dc_${k}" data-d="${k}" type="${type}" value="${esc(d[k] || '')}" ${extra}>`;
   const web = d.email && /^(https?:\/\/|www\.)/i.test(d.email) ? (d.email.startsWith('http') ? d.email : 'https://' + d.email) : '';
-  main.innerHTML = back('#/doctors', 'My doctors') + `
-    <section class="card appt-head"><h1 style="margin-top:0">${esc(d.name || 'New doctor')}</h1>
-      ${f('name', "Doctor's name")}
-      <label class="field" for="dc_spec">Specialty</label><select id="dc_spec" data-d="spec"><option value="">Choose…</option>${SPECS.map(s => `<option ${d.spec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+  main.innerHTML = back('#/doctors', 'Care team') + `
+    <section class="card appt-head"><h1 style="margin-top:0">${esc(d.name || 'New person')}</h1>
+      ${f('name', 'Name')}
+      <label class="field" for="dc_spec">Role or specialty</label><input id="dc_spec" data-d="spec" type="text" list="specList" value="${esc(d.spec || '')}" placeholder="Neurologist, case manager, supplier…"><datalist id="specList">${SPECS.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
       <div class="appt-grid"><div>${f('phone', 'Phone', 'tel', 'inputmode="tel"')}</div><div>${f('fax', 'Fax', 'tel', 'inputmode="tel"')}</div></div>
       ${f('email', 'Email or patient portal link')}
       ${f('asst', 'Assistant or nurse')}
@@ -54,14 +55,14 @@ V.doctor = (id) => {
     <button class="btn block" id="docAppt">${ic('plus')}New appointment with ${esc(d.name || 'this doctor')}</button>
     <h2 style="margin-top:24px">Visits</h2>
     <div class="list">${v.map(a => `<a class="card appt-row" href="#/appt/${a.id}"><div class="appt-date"><b>${a.date ? new Date(a.date + 'T12:00:00').getDate() : '—'}</b><span>${a.date ? new Date(a.date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short' }) : ''}</span></div><div class="appt-main"><h3>${a.date >= t ? 'Upcoming' : 'Visit'}${a.time ? ', ' + esc(a.time) : ''}</h3><p class="muted">${esc(a.reason || a.said || fmtDate(a.date)).slice(0, 90)}</p></div><span class="chev">${ic('chev')}</span></a>`).join('') || '<p class="muted">No visits with this doctor yet.</p>'}</div>
-    <button class="btn secondary block" id="docDel" style="margin-top:24px">Remove this doctor</button>`;
+    <button class="btn secondary block" id="docDel" style="margin-top:24px">Remove from care team</button>`;
   main.querySelectorAll('[data-d]').forEach(i => i.addEventListener('change', () => {
     const old = d.name; d[i.dataset.d] = i.value;
     if (i.dataset.d === 'name' && old) list().forEach(a => { if (norm(a.dr) === norm(old)) a.dr = i.value; });
     save(); V.doctor(d.id);
   }));
   $('#docAppt').onclick = () => { const a = { id: uid(), date: today(), steps: [], created: Date.now(), dr: d.name, spec: d.spec, phone: d.phone, email: d.email, asst: d.asst, facility: d.facility, addr: d.addr }; list().push(a); save(); location.hash = '#/appt/' + a.id; };
-  $('#docDel').onclick = () => { if (confirm('Remove this doctor? Their visits stay in Appointments.')) { S.doctors = docs().filter(x => x !== d); list().forEach(a => { if (norm(a.dr) === norm(d.name)) a.dr = ''; }); save(); location.hash = '#/doctors'; } };
+  $('#docDel').onclick = () => { if (confirm('Remove this person? Their visits stay in Appointments.')) { S.doctors = docs().filter(x => x !== d); list().forEach(a => { if (norm(a.dr) === norm(d.name)) a.dr = ''; }); save(); location.hash = '#/doctors'; } };
 };
 
 /* ---------- list ---------- */
@@ -74,7 +75,7 @@ V.appts = () => {
     ${(a.steps || []).length ? `<p class="appt-steps">${(a.steps || []).filter(s => s.status !== 'done').length} open next step${(a.steps || []).filter(s => s.status !== 'done').length === 1 ? '' : 's'}</p>` : ''}</div><span class="chev">${ic('chev')}</span></a>`;
   main.innerHTML = `<div class="page-h"><h1>Appointments</h1><p class="muted">Notes for every visit: who you saw, what they said, and what happens next.</p></div>
     <button class="btn block" id="newAppt">${ic('plus')}New appointment</button>
-    <a class="btn block secondary" style="margin-top:10px" href="#/doctors">${ic('people')}My doctors</a>
+    <a class="btn block secondary" style="margin-top:10px" href="#/doctors">${ic('people')}Care team</a>
     ${open.length ? `<h2 style="margin-top:24px">Open next steps</h2><div class="stack">${open.slice(0, 6).map(s => `<a class="appt-open" href="#/appt/${s.appt.id}"><span class="kind">${esc(STEP_TYPES[s.type] || 'Step')}</span><span class="appt-open-t">${esc(s.what || 'Untitled')}</span><span class="muted">${s.due ? 'by ' + fmtDate(s.due) : esc(s.appt.dr || '')}</span></a>`).join('')}</div>` : ''}
     ${up.length ? `<h2 style="margin-top:24px">Upcoming</h2><div class="list">${up.map(card).join('')}</div>` : ''}
     <h2 style="margin-top:24px">${up.length ? 'Past' : 'Your visits'}</h2>
@@ -85,7 +86,7 @@ V.appts = () => {
 /* ---------- one appointment ---------- */
 V.appt = (id) => {
   const a = list().find(x => x.id === id); if (!a) return V.appts();
-  const team = S.team || [];
+  const team = S.doctors || [];
   const f = (k, label, type = 'text', extra = '') => `<label class="field" for="ap_${k}">${label}</label><input id="ap_${k}" data-k="${k}" type="${type}" value="${esc(a[k] || '')}" ${extra}>`;
   const ta = (k, label, ph = '') => `<label class="field" for="ap_${k}">${label}</label><textarea id="ap_${k}" data-k="${k}" placeholder="${esc(ph)}">${esc(a[k] || '')}</textarea><div class="inputrow" style="margin:6px 0 14px">${micButton('ap_' + k, false)}</div>`;
   main.innerHTML = back('#/appts', 'Appointments') + `
@@ -93,7 +94,7 @@ V.appt = (id) => {
       <div class="appt-grid">
         <div>${f('date', 'Date', 'date')}</div><div>${f('time', 'Time', 'time')}</div>
       </div>
-      ${team.length ? `<label class="field" for="ap_team">Fill in from my care team</label><select id="ap_team"><option value="">Choose a saved person…</option>${team.map((t, i) => `<option value="${i}">${esc(t.name)}${t.role ? ' (' + esc(t.role) + ')' : ''}</option>`).join('')}</select>` : ''}
+      ${team.length ? `<label class="field" for="ap_team">Fill in from my care team</label><select id="ap_team"><option value="">Choose a saved person…</option>${team.map((t, i) => `<option value="${i}">${esc(t.name)}${t.spec ? ' (' + esc(t.spec) + ')' : ''}</option>`).join('')}</select>` : ''}
       ${f('dr', "Doctor's name", 'text', 'autocomplete="off"')}
       ${a.dr ? `<a class="btn small secondary" style="margin:4px 0 6px" href="#/doctor/${docFor(a.dr, a).id}">${ic('user')}Open ${esc(a.dr)}'s page</a>` : ''}
       <label class="field" for="ap_spec">Specialty</label><select id="ap_spec" data-k="spec"><option value="">Choose…</option>${SPECS.map(s => `<option ${a.spec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -162,7 +163,7 @@ function wire(a) {
   const persist = () => { save(); };
   main.querySelectorAll('[data-k]').forEach(i => i.addEventListener('change', () => { a[i.dataset.k] = i.value; persist(); if (['date', 'addr', 'phone', 'next'].includes(i.dataset.k)) V.appt(a.id); }));
   main.querySelectorAll('textarea[data-k], input[type=text][data-k]').forEach(i => i.addEventListener('input', () => { a[i.dataset.k] = i.value; persist(); }));
-  const tm = $('#ap_team'); if (tm) tm.onchange = () => { const t = S.team[+tm.value]; if (!t) return; a.dr = t.name; a.phone = a.phone || t.phone; if (t.role && !a.spec) { const m = SPECS.find(s => s.toLowerCase().includes(t.role.toLowerCase().split('/').pop().trim().slice(0, 6))); if (m) a.spec = m; } if (t.notes && !a.addr) a.addr = t.notes; persist(); V.appt(a.id); };
+  const tm = $('#ap_team'); if (tm) tm.onchange = () => { const t = (S.doctors || [])[+tm.value]; if (!t) return; a.dr = t.name; ['phone', 'spec', 'email', 'asst', 'facility', 'addr'].forEach(k => { if (!a[k] && t[k]) a[k] = t[k]; }); persist(); V.appt(a.id); };
   $('#gps').onclick = () => {
     const msg = $('#gpsMsg');
     if (!navigator.geolocation) { msg.textContent = 'Location is not available on this device.'; return; }
@@ -205,7 +206,7 @@ function wire(a) {
     const t = [`Visit: ${fmtDate(a.date)}${a.time ? ' ' + a.time : ''}`, `${a.dr || ''}${a.spec ? ', ' + a.spec : ''}`, a.facility, a.addr, a.phone && 'Phone: ' + a.phone, a.asst && 'Assistant: ' + a.asst, '', a.said && 'What the doctor said: ' + a.said, a.medchg && 'Medicine changes: ' + a.medchg, '', (a.steps || []).length ? 'Next steps:' : '', ...(a.steps || []).map(s => `• [${STEP_TYPES[s.type]}] ${s.what || ''}${s.due ? ' (by ' + fmtDate(s.due) + ')' : ''}${s.weeks ? ', check after ' + s.weeks + ' wk' : ''}`), a.next && 'Next visit: ' + fmtDate(a.next)].filter(x => x !== undefined && x !== null && x !== false).join('\n');
     if (navigator.share) { try { await navigator.share({ title: 'Visit summary', text: t }); } catch (e) {} } else { try { await navigator.clipboard.writeText(t); toast('Summary copied'); } catch (e) { toast('Sharing is not available here'); } }
   };
-  $('#apSaveTeam').onclick = () => { if (!a.dr) return toast("Add the doctor's name first"); S.team = S.team || []; if (!S.team.some(t => t.name === a.dr)) { S.team.push({ id: uid(), name: a.dr, role: a.spec || '', phone: a.phone || '', notes: [a.facility, a.addr].filter(Boolean).join(', ') }); persist(); toast('Saved to My care team'); } else toast('Already in your care team'); };
+  $('#apSaveTeam').onclick = () => { if (!a.dr) return toast("Add the doctor's name first"); docFor(a.dr, a); toast('Saved to your care team'); };
   $('#apDel').onclick = () => { if (confirm('Delete this appointment and its notes?')) { S.appts = list().filter(x => x !== a); persist(); location.hash = '#/appts'; } };
   wireMics(main);
 }

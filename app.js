@@ -17,9 +17,14 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 S.profile = Object.assign(blank().profile, S.profile);
 S.prefs = Object.assign(blank().prefs, S.prefs);
 S.profile.dis = (S.profile.dis || []).filter(d => d !== 'vision' && d !== 'hearing');
-S.pick = S.pick || {}; S.stepInfo = S.stepInfo || {};
+S.pick = S.pick || {}; S.stepInfo = S.stepInfo || {}; S.order = S.order || [];
+/* version 1: one care team. Older "care team" entries move into the same list as doctors. */
+S.doctors = S.doctors || [];
+if ((S.team || []).length) { S.team.forEach(t => { if (!S.doctors.some(d => (d.name || '').toLowerCase() === (t.name || '').toLowerCase())) S.doctors.push({ id: t.id, name: t.name, spec: t.role || '', phone: t.phone || '', notes: t.notes || '' }); }); }
+S.team = [];
+function addToTeam(p) { const n = (p.name || '').trim(); if (!n) return false; if (S.doctors.some(d => (d.name || '').toLowerCase() === n.toLowerCase())) return false; S.doctors.push(Object.assign({ id: Math.random().toString(36).slice(2, 9) }, p, { name: n })); return true; }
 if (!S.prefs.v2) { if (S.prefs.theme === 'auto') S.prefs.theme = 'dark'; S.prefs.v2 = 1; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = (quiet) => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!quiet && window.OnwardSync) OnwardSync.changed(); };
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /* ---------------- helpers ---------------- */
@@ -294,7 +299,7 @@ const V = {};
 /* ----- Setup / onboarding ----- */
 V.setup = (step) => {
   step = +step || 1;
-  const total = 5, p = S.profile;
+  const total = 4, p = S.profile;
   const nav = (canNext = true) => `<div class="inputrow" style="margin-top:18px">
       ${step > 1 ? `<a class="btn secondary" href="#/setup/${step - 1}">${ic('back')}Back</a>` : ''}
       <a class="btn" style="flex:1" href="${step < total ? '#/setup/' + (step + 1) : '#/done'}">${step < total ? 'Next' : 'Finish'}</a>
@@ -308,9 +313,6 @@ V.setup = (step) => {
     body = `<h1>What is your disability?</h1><p class="muted">Pick all that apply. We'll show only what fits. Choose "Not sure yet" to see everything.</p>
       <div class="chips" role="group" aria-label="Disability">${DISABILITIES.map(d => `<button class="chip" data-dis="${d.id}" aria-pressed="${p.dis.includes(d.id)}">${esc(d.label)}</button>`).join('')}</div>`;
   } else if (step === 3) {
-    body = `<h1>How did it happen?</h1><p class="muted">This helps with things like legal deadlines. It is optional.</p>
-      <div class="list" role="group">${[['accident', 'car', 'An accident or injury'], ['illness', 'cross', 'An illness or diagnosis'], ['none', 'dot', "I'd rather not say"]].map(c => `<button class="choice" data-cause="${c[0]}" aria-pressed="${p.cause === c[0]}"><span class="ico" aria-hidden="true">${ic(c[1])}</span>${c[2]}</button>`).join('')}</div>`;
-  } else if (step === 4) {
     body = `<h1>A little about you</h1>
       <h2>Age</h2><div class="list" role="group" aria-label="Age">${[['adult', '18 to 64'], ['kid', 'Under 18 (I am a parent or guardian)'], ['senior', '65 or older']].map(a => `<button class="choice" data-age="${a[0]}" aria-pressed="${p.age === a[0]}">${a[1]}</button>`).join('')}</div>
       <h2 style="margin-top:18px">Are you a military veteran?</h2><div class="list" role="group" aria-label="Veteran">
@@ -328,8 +330,7 @@ V.setup = (step) => {
     if (i >= 0) p.dis.splice(i, 1); else p.dis.push(id);
     b.setAttribute('aria-pressed', i < 0); save();
   });
-  main.querySelectorAll('[data-cause]').forEach(b => b.onclick = () => { p.cause = b.dataset.cause; save(); location.hash = '#/setup/4'; });
-  main.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { p.age = b.dataset.age; save(); main.querySelectorAll('[data-age]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    main.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { p.age = b.dataset.age; save(); main.querySelectorAll('[data-age]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   main.querySelectorAll('[data-vet]').forEach(b => b.onclick = () => { p.vet = b.dataset.vet === '1'; save(); main.querySelectorAll('[data-vet]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const zi = $('#zipIn');
   if (zi) {
@@ -341,58 +342,31 @@ V.setup = (step) => {
     zi.addEventListener('input', check); check(); wireMics(main);
   }
 };
-V.done = () => { S.onboarded = true; save(); location.hash = '#/home'; };
+V.done = () => { S.onboarded = true; save(); location.hash = '#/plan/steps'; };
 
 /* ----- Welcome ----- */
 V.welcome = () => {
   main.innerHTML = `<section class="hero">
     
     <h1>A new road. You don't have to map it alone.</h1>
-    <p class="lede">For adults who are newly disabled wheelchair users, and the people helping them. Find care near you, see only what fits your situation, and keep track of what comes next.</p>
+    <p class="lede">For adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next, care near you, and your care team in one place.</p>
     <div class="grow" aria-hidden="true"></div>
     <div class="ctas">
-    <a class="btn block" href="#/setup/1">Get started</a>
+    <a class="btn block" href="#/setup/1">Build my plan</a>
     <div style="height:10px"></div>
-    <button class="btn secondary block" id="skipAll">Look around first</button>
-    <p class="muted" style="margin-top:14px;font-size:.92rem;text-align:center">Five short questions. No account. Your answers stay on this device.</p>
+    <button class="btn secondary block" id="skipAll">I've used Onward before</button>
+    <p class="muted" style="margin-top:14px;font-size:.92rem;text-align:center">Four short questions. No account needed.</p>
     </div>
   </section>`;
-  $('#skipAll').onclick = () => { S.onboarded = true; save(); location.hash = '#/home'; };
+  $('#skipAll').onclick = () => { S.onboarded = true; save(); location.hash = '#/plan/steps'; };
   if (window.OnwardBrand) OnwardBrand.start();
   const placeHorizon = () => { const l = main.querySelector('.lede'); if (l && window.OnwardScene) OnwardScene.set({ horizonPx: l.getBoundingClientRect().bottom + 70 }); };
   requestAnimationFrame(placeHorizon); window.addEventListener('resize', placeHorizon);
   if (document.fonts) document.fonts.ready.then(placeHorizon);
 };
 
-/* ----- Home ----- */
-V.home = () => {
-  const steps = mySteps(), open = steps.filter(s => !s.done), doneN = steps.length - open.length;
-  const next = open.slice(0, 3);
-  const p = S.profile;
-  const tiles = [
-    ['#/appts', 'doc', 'Appointments & doctor notes'], ['#/timeline', 'list', 'My timeline'], ['#/map', 'spark', 'How it all connects'],
-    ['#/care', 'pin', 'Find care near me'], ['#/resources', 'book', 'Resources for me'], ['#/plan/steps', 'list', 'My next steps'],
-    ['#/plan/equip', 'box', 'My equipment'], ['#/board', 'chat', 'Community board'], ['#/plan/team', 'people', 'My care team'], ['#/meds', 'pill', 'Look up a medicine'],
-    ['#/resources/community', 'wheel', 'Wheelchair community'], ['#/resources/national', 'doc', 'Benefits & money'], ['#/resources/work', 'case', 'Work & recovery'],
-    ['#/resources/activity', 'lift', 'Exercise'], ['#/resources/nervepain', 'spark', 'Nerve pain'], ['#/resources/uti', 'drop', 'Bladder & UTIs'],
-    ['#/resources/weight', 'bowl', 'Weight & nutrition'], ['#/resources/sexual', 'heart', 'Sexual health'], ['#/urgent', 'alert', 'Urgent help']
-  ];
-  main.innerHTML = `
-    <div class="page-h"><h1>One thing at a time.</h1>
-    <p class="profile-line"><span>${esc(setLabel(p.setting))}</span>${p.dis.length ? '<span>' + esc(p.dis.map(disLabel).join(', ')) + '</span>' : ''}${p.zip ? '<span>' + esc(p.zip) + '</span>' : ''}<a href="#/settings">Edit</a></p></div>
-    <section aria-labelledby="nextH" style="margin-top:8px">
-      <h2 id="nextH">Your next steps</h2>
-      <div class="progress" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${doneN}"><i style="width:${steps.length ? doneN / steps.length * 100 : 0}%"></i></div>
-      <p class="muted">${doneN} of ${steps.length} done</p>
-      <div class="stack" style="margin:14px 0">${next.map(s => stepRow(s).replace('class="card step', 'class="card step compact')).join('') || '<p class="muted" style="padding:14px 18px;margin:0">All caught up.</p>'}</div>
-      <a class="btn secondary block" href="#/plan/steps">See my whole plan</a>
-    </section>
-    <h2 style="margin-top:26px">Go to</h2>
-    <nav class="dir" aria-label="Sections">${tiles.map(t => `<a href="${t[0]}"${t[1] === 'alert' ? ' class="urgent"' : ''}><span class="ico" aria-hidden="true">${ic(t[1])}</span>${t[2]}<span class="chev" aria-hidden="true">${ic('chev')}</span></a>`).join('')}</nav>
-    <p class="foot">Onward shares information, not medical or legal advice. Always check with your care team. Provider listings come from the national NPI registry and are not endorsements — call to confirm.</p>`;
-  wireSteps(main);
-};
-
+/* ----- Home: in version 1 the home screen is My checklist ----- */
+V.home = () => { location.replace('#/plan/steps'); };
 /* ----- Urgent ----- */
 V.urgent = () => {
   const sci = S.profile.dis.includes('sci') || S.showAll || !S.profile.dis.length;
@@ -491,11 +465,11 @@ function wireSave(root, results) {
   root.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
     const r = results.find(x => 'r' + x.npi === b.dataset.save); if (!r) return;
     const nm = r.kind === 'idv' ? personName(r.name) : titleCase(r.name);
-    S.team.push({ id: uid(), name: nm, role: r.type, phone: fmtPhone(r.phone), notes: titleCase(r.addr) }); save();
+    addToTeam({ name: nm, spec: r.type, phone: fmtPhone(r.phone), addr: titleCase(r.addr) }); save();
     b.textContent = 'Saved'; b.disabled = true; toast('Saved to My care team');
   });
   root.querySelectorAll('[data-savec]').forEach(b => b.onclick = () => {
-    const [n, ph] = b.dataset.savec.split('|'); S.team.push({ id: uid(), name: n, role: 'SCI Model System center', phone: ph, notes: '' }); save();
+    const [n, ph] = b.dataset.savec.split('|'); addToTeam({ name: n, spec: 'SCI Model System center', phone: ph }); save();
     b.textContent = 'Saved'; b.disabled = true; toast('Saved to My care team');
   });
 }
@@ -514,12 +488,17 @@ function showAllToggle() {
     <button class="chip" id="allTog" aria-pressed="${S.showAll}">${S.showAll ? 'On' : 'Off'}</button></div>`;
 }
 function wireAllToggle(rerender) { const b = $('#allTog'); if (b) b.onclick = () => { S.showAll = !S.showAll; save(); rerender(); }; }
+/* version 1: the core topics up front, everything else one tap away */
+const CORE = ['condition', 'groups', 'national', 'medicare', 'medicaid', 'equipment', 'home', 'uti', 'mental', 'caregiver', 'veterans', 'kids'];
 V.resources = (cat) => {
   if (cat) return V.resCat(cat);
   const cats = visibleCats().slice().sort(byName('title'));
+  const row = c => { const n = c.items.filter(relItem).length; return `<a class="row-btn" href="#/resources/${c.cat}"><span class="ico" aria-hidden="true">${icFor(c.icon)}</span><span class="txt"><b>${esc(c.title)}</b><span>${n} resource${n === 1 ? '' : 's'}</span></span><span class="chev" aria-hidden="true">${ic('chev')}</span></a>`; };
+  const core = cats.filter(c => CORE.includes(c.cat)), more = cats.filter(c => !CORE.includes(c.cat));
   main.innerHTML = `<h1>Resources for you</h1>${showAllToggle()}
-    <div class="list">${cats.map(c => { const n = c.items.filter(relItem).length; return `<a class="row-btn" href="#/resources/${c.cat}"><span class="ico" aria-hidden="true">${icFor(c.icon)}</span><span class="txt"><b>${esc(c.title)}</b><span>${n} resource${n === 1 ? '' : 's'}</span></span><span class="chev" aria-hidden="true">${ic('chev')}</span></a>`; }).join('')}
-    <a class="row-btn" href="#/meds"><span class="ico" aria-hidden="true">${ic('search')}</span><span class="txt"><b>Look up a medicine</b><span>Plain-language guides to your prescriptions</span></span><span class="chev">${ic('chev')}</span></a></div>`;
+    <h2 style="margin-top:14px">Start here</h2>
+    <div class="list">${core.map(row).join('')}</div>
+    ${more.length ? `<details class="card more-res" style="margin-top:18px"><summary>More topics (${more.length})</summary><div class="list" style="margin-top:12px">${more.map(row).join('')}</div></details>` : ''}`;
   wireAllToggle(() => V.resources());
 };
 V.resCat = async (catId) => {
@@ -634,9 +613,19 @@ const grpOf = s => s.custom ? (s.g || 'life') : (MED.has(s.id) ? 'med' : 'life')
 const CK_STATUS = [['todo', 'To do'], ['doing', 'Working on it'], ['waiting', 'Waiting to hear back'], ['done', 'Done']];
 const info = id => (S.stepInfo[id] = S.stepInfo[id] || {});
 let planSub = null, ckFilter = 'todo';
+/* ONE order shared by My checklist and My timeline: moving a step in either moves it in both */
+const addPick = id => { S.pick[id] = true; if (!S.order.includes(id)) S.order.push(id); };
+const dropPick = id => { delete S.pick[id]; S.order = S.order.filter(x => x !== id); };
+function ordered(list) {
+  const pos = id => { const i = S.order.indexOf(id); return i < 0 ? 1e6 : i; };
+  return list.map((s, i) => [s, i]).sort((x, y) => (pos(x[0].id) - pos(y[0].id)) || (x[1] - y[1])).map(x => x[0]);
+}
+const pickedSteps = () => ordered(mySteps().filter(s => S.pick[s.id]));
+function setDone(id, on) { const I = info(id); if (on) { S.done[id] = true; I.status = 'done'; } else { delete S.done[id]; if (I.status === 'done') I.status = 'todo'; } save(); }
+function openCk(id) { info(id).open = true; planSub = 'mine'; ckFilter = S.done[id] ? 'done' : 'todo'; save(); if (location.hash === '#/plan/steps') V.plan('steps'); else location.hash = '#/plan/steps'; setTimeout(() => { const el = document.querySelector(`[data-ck="${CSS.escape(id)}"]`); if (el) { el.scrollIntoView({ block: 'center' }); const s = el.querySelector('summary'); if (s) s.focus(); } }, 60); }
 V.plan = (tab) => {
   tab = tab || 'steps';
-  const tabs = [['steps', 'Checklist'], ['appts', 'Appointments'], ['equip', 'Equipment'], ['team', 'Care team'], ['meds', 'Medicines'], ['qs', 'Questions']];
+  const tabs = [['steps', 'Checklist'], ['appts', 'Appointments'], ['qs', 'Questions']];
   main.innerHTML = `<h1>My plan</h1>
     <div class="tabs" role="tablist">${tabs.map(t => `<a class="chip" role="tab" aria-selected="${t[0] === tab}" href="${t[0] === 'appts' ? '#/appts' : '#/plan/' + t[0]}">${t[1]}</a>`).join('')}</div>
     <div id="planBody"></div>
@@ -683,7 +672,7 @@ function ckRow(s) {
 }
 function planSteps() {
   const body = $('#planBody'); const all = mySteps();
-  const picked = all.filter(s => S.pick[s.id]);
+  const picked = ordered(all.filter(s => S.pick[s.id]));
   if (!planSub) planSub = picked.length ? 'mine' : 'med';
   const subs = [['mine', 'My checklist', picked.length], ['med', GROUPS.med[0], all.filter(s => grpOf(s) === 'med').length], ['life', GROUPS.life[0], all.filter(s => grpOf(s) === 'life').length]];
   const hiddenN = Object.keys(S.hidden).length;
@@ -692,6 +681,7 @@ function planSteps() {
     const todo = picked.filter(s => !s.done), done = picked.filter(s => s.done);
     const show = ckFilter === 'done' ? done : todo;
     html += `<p class="muted">Your chosen tasks in one place. Tap a task to fill in dates, contacts and notes. Tap the box when it's done.</p>
+      ${picked.length ? `<a class="btn secondary block" href="#/timeline" style="margin-bottom:14px">${ic('list')}See my checklist as a timeline</a>` : ''}
       ${picked.length ? `<div class="chips" role="group" aria-label="Show"><button class="chip" data-ckf="todo" aria-pressed="${ckFilter === 'todo'}">To do (${todo.length})</button><button class="chip" data-ckf="done" aria-pressed="${ckFilter === 'done'}">Done (${done.length})</button></div>` : ''}
       ${['med', 'life'].map(g => { const L = show.filter(s => grpOf(s) === g); return L.length ? `<h2 class="ck-h">${GROUPS[g][0]}</h2><div class="list">${L.map(ckRow).join('')}</div>` : ''; }).join('')}
       ${!picked.length ? `<div class="card"><p style="margin-top:0"><b>Your checklist is empty.</b></p><p class="muted">Open <b>${GROUPS.med[0]}</b> or <b>${GROUPS.life[0]}</b> and check the tasks that matter to you. They'll gather here.</p><div class="list"><button class="btn block" data-go="med">See ${GROUPS.med[0]}</button><button class="btn secondary block" data-go="life">See ${GROUPS.life[0]}</button></div></div>` : (!show.length ? `<p class="muted">${ckFilter === 'done' ? 'Nothing finished yet.' : 'Everything on your checklist is done.'}</p>` : '')}
@@ -711,27 +701,27 @@ function planSteps() {
   body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { planSub = b.dataset.sub; planSteps(); say(b.textContent); });
   body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { planSub = b.dataset.go; planSteps(); });
   body.querySelectorAll('[data-ckf]').forEach(b => b.onclick = () => { ckFilter = b.dataset.ckf; planSteps(); });
-  const pa = $('#pickAll'); if (pa) pa.onclick = () => { all.filter(s => grpOf(s) === planSub).forEach(s => S.pick[s.id] = true); save(); toast('Added to My checklist'); planSteps(); };
+  const pa = $('#pickAll'); if (pa) pa.onclick = () => { all.filter(s => grpOf(s) === planSub).forEach(s => addPick(s.id)); save(); toast('Added to My checklist'); planSteps(); };
   const u = $('#unhide'); if (u) u.onclick = () => { S.hidden = {}; save(); planSteps(); };
   body.querySelectorAll('[data-pick]').forEach(el => {
     const id = el.dataset.pick;
-    const tog = () => { if (S.pick[id]) delete S.pick[id]; else S.pick[id] = true; save(); say(S.pick[id] ? 'Added to My checklist' : 'Removed from My checklist'); planSteps(); };
+    const tog = () => { if (S.pick[id]) dropPick(id); else addPick(id); save(); say(S.pick[id] ? 'Added to My checklist' : 'Removed from My checklist'); planSteps(); };
     el.querySelector('.check').onclick = tog; el.querySelector('[data-pk]').onclick = tog;
-    el.querySelector('[data-hide]').onclick = () => { const ci = S.custom.findIndex(x => x.id === id); if (ci >= 0) S.custom.splice(ci, 1); else S.hidden[id] = true; delete S.pick[id]; save(); toast('Removed from your plan'); planSteps(); };
+    el.querySelector('[data-hide]').onclick = () => { const ci = S.custom.findIndex(x => x.id === id); if (ci >= 0) S.custom.splice(ci, 1); else S.hidden[id] = true; dropPick(id); save(); toast('Removed from your plan'); planSteps(); };
   });
   body.querySelectorAll('[data-ck]').forEach(el => {
     const id = el.dataset.ck, I = info(id);
-    el.querySelector('.check').onclick = () => { S.done[id] = !S.done[id]; if (!S.done[id]) { delete S.done[id]; if (I.status === 'done') I.status = 'todo'; } else I.status = 'done'; save(); say(S.done[id] ? 'Marked done' : 'Marked not done'); planSteps(); };
+    el.querySelector('.check').onclick = () => { setDone(id, !S.done[id]); say(S.done[id] ? 'Marked done' : 'Marked not done'); planSteps(); };
     const d = el.querySelector('details'); d.addEventListener('toggle', () => { I.open = d.open; save(); });
     el.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { I.status = b.dataset.cs; if (I.status === 'done') S.done[id] = true; else delete S.done[id]; save(); say('Status: ' + b.textContent); planSteps(); });
     el.querySelectorAll('[data-ik]').forEach(i => i.addEventListener('change', () => { I[i.dataset.ik] = i.value.trim(); save(); const sm = el.querySelector('.ck-sum'); if (sm) sm.textContent = ckSummary(Object.assign({ id }, myStepsById()[id])); if (i.dataset.ik === 'phone') planSteps(); }));
     el.querySelector('[data-cycle]').onclick = () => { const cur = (myStepsById()[id] || {}).p || 'soon'; S.prio[id] = { now: 'soon', soon: 'later', later: 'now' }[cur]; const c = S.custom.find(x => x.id === id); if (c) c.p = S.prio[id]; save(); say('Priority ' + PRI[S.prio[id]]); planSteps(); };
-    el.querySelector('[data-unpick]').onclick = () => { delete S.pick[id]; save(); toast('Removed from My checklist'); planSteps(); };
+    el.querySelector('[data-unpick]').onclick = () => { dropPick(id); save(); toast('Removed from My checklist'); planSteps(); };
   });
   let np = 'soon', ng = 'med';
   body.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { np = b.dataset.np; body.querySelectorAll('[data-np]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   body.querySelectorAll('[data-ng]').forEach(b => b.onclick = () => { ng = b.dataset.ng; body.querySelectorAll('[data-ng]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  const add = $('#addStep'); if (add) add.onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); S.pick[id] = true; save(); toast('Task added'); planSteps(); };
+  const add = $('#addStep'); if (add) add.onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); addPick(id); save(); toast('Task added'); planSteps(); };
   wireMics(body);
 }
 const EQS = [['need', 'Need'], ['ordered', 'Ordered'], ['have', 'Have it'], ['denied', 'Denied – appeal']];
@@ -764,21 +754,7 @@ function planEquip() {
     el.querySelector('[data-del]').onclick = () => { S.equip = S.equip.filter(x => x !== e); save(); planEquip(); };
   });
 }
-function planTeam() {
-  const body = $('#planBody');
-  body.innerHTML = `<p class="muted">Everyone helping with your care, in one place. Tip: save people straight from "Find care".</p>
-    <div class="list">${S.team.map(t => `<article class="card" data-tm="${t.id}"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.role || '')}</p>
-      ${t.notes ? `<p>${esc(t.notes)}</p>` : ''}
-      <div class="acts">${t.phone ? `<a class="btn small" href="${telHref(t.phone)}">${ic('phone')}${esc(t.phone)}</a>` : ''}<button class="btn small secondary" data-del>Remove</button></div></article>`).join('') || '<p>No one saved yet.</p>'}</div>
-    <section class="card no-print"><h2>Add a person</h2>
-      <label class="field" for="tmN">Name</label><input id="tmN" type="text">
-      <label class="field" for="tmR" style="margin-top:10px">Role (doctor, case manager, therapist, supplier…)</label><input id="tmR" type="text">
-      <label class="field" for="tmP" style="margin-top:10px">Phone</label><input id="tmP" type="tel" inputmode="tel">
-      <label class="field" for="tmX" style="margin-top:10px">Notes</label><input id="tmX" type="text">
-      <p style="margin-top:12px"><button class="btn block" id="tmAdd">Add person</button></p></section>`;
-  $('#tmAdd').onclick = () => { const n = $('#tmN').value.trim(); if (!n) return; S.team.push({ id: uid(), name: n, role: $('#tmR').value.trim(), phone: $('#tmP').value.trim(), notes: $('#tmX').value.trim() }); save(); toast('Added'); planTeam(); };
-  body.querySelectorAll('[data-tm]').forEach(el => el.querySelector('[data-del]').onclick = () => { S.team = S.team.filter(x => x.id !== el.dataset.tm); save(); planTeam(); });
-}
+function planTeam() { location.replace('#/doctors'); }
 function planMeds() {
   const body = $('#planBody');
   body.innerHTML = `<p class="muted">Your medicine list — useful at every appointment and in an emergency.</p>
@@ -822,7 +798,7 @@ function planText() {
     'MY ONWARD PLAN', `Where: ${setLabel(p.setting)}`, p.dis.length ? 'Disability: ' + p.dis.map(disLabel).join(', ') : '', '',
     ...['med', 'life'].flatMap(g => { const L = st.filter(s => grpOf(s) === g && (S.pick[s.id] || !Object.keys(S.pick).length)); return L.length ? [GROUPS[g][0].toUpperCase(), ...L.map(s => { const i = S.stepInfo[s.id] || {}; return `[${PRI[s.p]}] ${s.t}` + [i.due && 'do by ' + i.due, i.who && 'helping: ' + i.who, i.contact && 'contact: ' + i.contact, i.phone, i.ref && 'ref ' + i.ref].filter(Boolean).map(x => '\n    ' + x).join('') + (i.notes ? '\n    Notes: ' + i.notes : ''); }), ''] : []; }),
     S.equip.length ? 'EQUIPMENT' : '', ...S.equip.map(e => `${e.n} — ${(EQS.find(x => x[0] === e.status) || [, ''])[1]}${e.vendor ? ' (' + e.vendor + ')' : ''}`), '',
-    S.team.length ? 'CARE TEAM' : '', ...S.team.map(t => `${t.name}${t.role ? ', ' + t.role : ''}${t.phone ? ' — ' + t.phone : ''}`), '',
+    S.doctors.length ? 'CARE TEAM' : '', ...S.doctors.map(t => `${t.name}${t.spec ? ', ' + t.spec : ''}${t.phone ? ' — ' + t.phone : ''}`), '',
     S.meds.length ? 'MEDICINES' : '', ...S.meds.map(m => `${m.name}${m.notes ? ' — ' + m.notes : ''}`), '',
     S.questions.filter(q => !q.done).length ? 'QUESTIONS' : '', ...S.questions.filter(q => !q.done).map(q => '• ' + q.q)
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
@@ -844,7 +820,7 @@ V.settings = () => {
   main.innerHTML = `<h1>Me</h1>
     <section class="card"><h2>My situation</h2>
       <p><b>Where I am:</b> ${esc(setLabel(p.setting))}<br><b>Disability:</b> ${esc(p.dis.map(disLabel).join(', ') || 'Not set')}<br><b>Age:</b> ${({ adult: '18–64', kid: 'Under 18', senior: '65+' })[p.age]}${p.vet ? ' · Veteran' : ''}<br><b>Zip:</b> ${esc(p.zip || 'Not set')}</p>
-      <div class="list"><a class="btn secondary block" href="#/setup/1">Change where I am</a><a class="btn secondary block" href="#/setup/2">Change disability</a><a class="btn secondary block" href="#/setup/4">Change age or veteran status</a><a class="btn secondary block" href="#/setup/5">Change zip code</a></div></section>
+      <div class="list"><a class="btn secondary block" href="#/setup/1">Change where I am</a><a class="btn secondary block" href="#/setup/2">Change disability</a><a class="btn secondary block" href="#/setup/3">Change age or veteran status</a><a class="btn secondary block" href="#/setup/4">Change zip code</a></div></section>
     <section class="card"><h2>Easier to use</h2>
       <p><b>Text size</b></p>${seg('size', [['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
       <p style="margin-top:14px"><b>Colors</b></p>${seg('theme', [['dark', 'Night'], ['light', 'Day'], ['auto', 'Match my phone']])}
@@ -852,41 +828,45 @@ V.settings = () => {
       <p style="margin-top:14px"><b>Contrast</b></p>${seg('contrast', [['normal', 'Normal'], ['high', 'High contrast']])}
       <p style="margin-top:14px"><b>Motion</b></p>${seg('motion', [['auto', 'Match my phone'], ['reduce', 'Reduce motion']])}
       <p class="muted" style="margin-top:14px">Tip: your phone's Voice Control, Switch Control (iPhone) or Voice Access (Android) work throughout this app. The microphone buttons let you speak instead of type where your browser allows it.</p></section>
+    <div id="familyCard"></div>
+    <section class="card"><h2>More tools</h2>
+      <div class="list"><a class="btn secondary block" href="#/timeline">${ic('list')}My checklist as a timeline</a><a class="btn secondary block" href="#/plan/equip">${ic('box')}Equipment tracker</a><a class="btn secondary block" href="#/meds">${ic('pill')}Look up a medicine</a><a class="btn secondary block" href="#/map">${ic('spark')}How it all connects</a><a class="btn secondary block" href="#/urgent">${ic('alert')}Urgent warning signs</a></div></section>
     <section class="card"><h2>Your information</h2>
-      <p class="muted">Everything is saved only on this device. Make a backup to move it to a new phone.</p>
+      <p class="muted">Your plan is saved on this device${window.OnwardSync && OnwardSync.signedIn() ? ' and shared with your family through your account' : ''}. A backup file lets you move it to a new phone.</p>
       <div class="list"><button class="btn secondary block" id="exp">Save a backup file</button>
         <label class="btn secondary block" for="imp">Restore from backup<input id="imp" type="file" accept="application/json,.json" class="sr"></label>
         <a class="btn secondary block" href="#/print">${ic('print')}Print my plan</a>
         <button class="btn secondary block" id="reset" style="border-color:var(--now);color:var(--now)">Erase everything</button></div></section>
     <section class="card"><h2>About Onward</h2>
       <p>Onward shares information, not medical, legal or financial advice. Provider listings come from the national NPI registry (CMS, via the National Library of Medicine) and are not endorsements. Medicine guides come from MedlinePlus. Always confirm with your care team.</p>
-      <div class="list"><a class="btn secondary block" href="install.html">${ic('download')}Add Onward to your home screen</a><button class="btn secondary block" id="shareApp">${ic('share')}Share Onward with someone</button></div></section>`;
+      <div class="list"><a class="btn secondary block" href="install.html">${ic('download')}Add Onward to your home screen</a><a class="btn secondary block" href="#/privacy">${ic('shield')}Privacy</a><button class="btn secondary block" id="shareApp">${ic('share')}Share Onward with someone</button></div></section>`;
   main.querySelectorAll('[data-pref]').forEach(b => b.onclick = () => { S.prefs[b.dataset.pref] = b.dataset.val; save(); applyPrefs(); V.settings(); });
   $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = 'onward-backup.json'; a.click(); };
   $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (!d.profile) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); location.reload(); }).catch(() => toast('That file is not an Onward backup')); };
   $('#reset').onclick = () => { if (confirm('Erase everything in Onward on this device? This cannot be undone.')) { localStorage.removeItem(KEY); location.hash = ''; location.reload(); } };
+  if (window.OnwardSync) OnwardSync.card(document.getElementById('familyCard'));
   $('#shareApp').onclick = async () => { const url = 'https://mightywaters.github.io/onward/'; if (navigator.share) { try { await navigator.share({ title: 'Onward', url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } } };
 };
 
-window.OnwardApp = { V, esc, ic, S, save, toast, say, micButton, wireMics, back, disLabel, route: () => route() };
+window.OnwardApp = { V, esc, ic, S, save, toast, say, micButton, wireMics, back, disLabel, route: () => route(), pickedSteps, setDone, openCk, grpOf, GROUPS, PRI, CK_STATUS, fmtD, addToTeam };
 
 /* ---------------- router ---------------- */
 function route() {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const h = location.hash.replace(/^#\/?/, '');
   const [view, arg] = h.split('/');
-  if (window.OnwardScene) OnwardScene.set({ mode: (!S.onboarded && !['setup', 'done', 'urgent'].includes(view)) || view === 'welcome' ? 'hero' : 'page' });
-  if (!S.onboarded && !['setup', 'done', 'welcome', 'urgent'].includes(view)) { V.welcome(); markNav(''); return; }
+  if (window.OnwardScene) OnwardScene.set({ mode: (!S.onboarded && !['setup', 'done', 'urgent', 'join', 'signin', 'privacy'].includes(view)) || view === 'welcome' ? 'hero' : 'page' });
+  if (!S.onboarded && !['setup', 'done', 'welcome', 'urgent', 'join', 'signin', 'privacy'].includes(view)) { V.welcome(); markNav(''); return; }
   const fn = V[view] || V.home;
   fn(arg);
   markNav(view || 'home');
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'home', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', board: 'board', post: 'board', newpost: 'board', faq: 'board', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'plan', doctor: 'plan' };
+  const map = { home: 'plan', settings: '', privacy: '', family: '', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', faq: 'faq', board: 'faq', post: 'faq', newpost: 'faq', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'team', doctor: 'team', urgent: '' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', board: 'Community board', faq: 'Questions & answers', post: 'Community board', newpost: 'Ask or share', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'My doctors', doctor: 'Doctor' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', faq: 'Questions & answers', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'Care team', doctor: 'Care team' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

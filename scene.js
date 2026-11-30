@@ -54,12 +54,14 @@ for (let i = 0; i < 110; i++) {
   if (Math.abs(x - road(z)) < 1.9) continue;
   trees.push({ x, z, h: 1.1 + rnd() * 1.6, kind: rnd() < 0.42 ? 'pine' : 'round', sides: 6 + Math.floor(rnd() * 3), tw: rnd() * 6.28 });
 }
-/* three riders wander the hills; two ride the road up and over the top of the hill, evenly spaced */
-const ROAD_START = 3.0, ROAD_END = 48, ROAD_FADE = 38;
+/* everyone stays on the road: two riders head away up and over the hill in the right lane,
+   two come back toward you in the left lane. Riders going the same way stay half a trip apart. */
+const ROAD_START = 3.0, ROAD_END = 48, ROAD_FADE = 38, LANE = 0.3;
 const riders = [];
-for (let i = 0; i < 3; i++) riders.push({ roadie: false, z: [6, 10, 15][i], x: 0, th: rnd() * 6.283, v: 0.6, turn: 0, spin: rnd() * 6, dir: 1, a: 1 });
-for (let i = 0; i < 2; i++) { const z = ROAD_START + i * (ROAD_END - ROAD_START) / 2; riders.push({ roadie: true, z, x: road(z), th: 1.4, v: 0.78, spin: rnd() * 6, dir: 1, a: 1 }); }
-riders.forEach((r, i) => r.id = [0, 1, 2, 3, 4][i]);
+const TRIP = ROAD_END - ROAD_START;
+for (let i = 0; i < 2; i++) { const z = ROAD_START + i * TRIP / 2; riders.push({ roadie: true, way: 1, z, x: road(z) + LANE, v: 0.78, spin: rnd() * 6, dir: 1, a: 1 }); }
+for (let i = 0; i < 2; i++) { const z = ROAD_START + (i + 0.25) * TRIP / 2 + TRIP / 4; riders.push({ roadie: true, way: -1, z, x: road(z) - LANE, v: 0.78, spin: rnd() * 6, dir: -1, a: 1 }); }
+riders.forEach((r, i) => r.id = i);
 const MIX = ['#5EEAB0', '#B8F25C', '#FFC145', '#FF5FB0', '#A77BFF', '#5CCBFF'];
 const MIX_DAY = ['#16936A', '#5C8A12', '#B87A00', '#C9306F', '#6A3FD6', '#1D78C2'];
 const stars = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.1, p: rnd() * 6.28 }));
@@ -201,42 +203,11 @@ function step(dt) {
   t += dt;
   for (const r of riders) {
     const before = W / 2 + r.x * F / r.z;
-    if (r.roadie) {
-      r.z += r.v * dt;
-      if (r.z > ROAD_END) r.z = ROAD_START;                         // over the crest, then a new trip begins off-screen below
-      r.x = road(r.z);
-      r.a = r.z > ROAD_FADE ? Math.max(0, 1 - (r.z - ROAD_FADE) / (ROAD_END - ROAD_FADE)) : Math.min(1, (r.z - ROAD_START) / 1.2);
-    } else {
-      const vis = z => Math.max(0.6, (W / 2 - 30) * z / F);
-      if (!r.placed) { r.placed = true; r.x = (r.id - 1) * vis(r.z) * 0.6; r.v = (0.8 + rnd() * 0.4) / 2; }
-      if (r.wx === undefined || Math.hypot(r.wx - r.x, r.wz - r.z) < 0.9 || Math.random() < dt * 0.04) {
-        r.wz = 4.5 + Math.pow(Math.random(), 1.4) * 15; const v = vis(r.wz) * 0.85; r.wx = (Math.random() * 2 - 1) * v;
-      }
-      let ax = r.wx - r.x, az = r.wz - r.z;
-      const [sx, sy] = scr(r);
-      for (const o of riders) {
-        if (o === r || o.a < 0.2) continue;
-        const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz);
-        if (d < 3.2 && d > 0.001) { const k = (3.2 - d) * 1.6; ax += dx / d * k; az += dz / d * k; }
-        const [ox, oy] = scr(o), sd = Math.hypot(sx - ox, sy - oy), need = 110;
-        if (sd < need) { const k = (need - sd) / need * 4; ax += (sx >= ox ? 1 : -1) * k; az += (sy <= oy ? 1 : -1) * k * 0.6; if (r.wx !== undefined && Math.sign(r.wx - o.x) !== Math.sign(r.x - o.x)) r.wx = undefined; }
-      }
-      const want = Math.atan2(az, ax) + Math.sin(t * 0.7 + r.id * 3) * 0.25;
-      r.th += angTo(r.th, want) * Math.min(1, dt * 2.2);
-      r.x += Math.cos(r.th) * r.v * dt;
-      r.z = Math.max(3.6, Math.min(22, r.z + Math.sin(r.th) * r.v * dt));
-      r.a = 1;
-      /* hard minimum gap on screen: slide sideways away from anyone too close */
-      for (const o of riders) {
-        if (o === r || o.a < 0.2) continue;
-        const [px, py] = scr(r), [ox, oy] = scr(o), sd = Math.hypot(px - ox, py - oy), need = 120;
-        if (sd < need) {
-          const push = (need - sd) * 0.12, side = px === ox ? (r.id % 2 ? 1 : -1) : Math.sign(px - ox);
-          r.x += side * push * r.z / F;
-          if (Math.abs(py - oy) < need * .6) r.z += (py > oy ? -1 : 1) * push * 0.004 * r.z;
-        }
-      }
-    }
+    r.z += r.way * r.v * dt;
+    if (r.way > 0 && r.z > ROAD_END) r.z = ROAD_START;   // over the crest, then a new trip starts below
+    if (r.way < 0 && r.z < ROAD_START) r.z = ROAD_END;   // reached the bottom, then a new trip starts far away
+    r.x = road(r.z) + r.way * LANE;
+    r.a = Math.min(r.z > ROAD_FADE ? Math.max(0, 1 - (r.z - ROAD_FADE) / (ROAD_END - ROAD_FADE)) : 1, Math.min(1, (r.z - ROAD_START) / 1.2));
     const after = W / 2 + r.x * F / r.z, dx = after - before;
     if (Math.abs(dx) > 0.04) r.dir = dx > 0 ? 1 : -1;
     r.spin += r.v * dt / 0.3;

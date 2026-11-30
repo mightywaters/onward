@@ -164,6 +164,9 @@ label.field{display:block;font-weight:600;font-size:.94rem;margin:0 0 6px}
 .faq>summary .i{flex:none;width:20px;height:20px;transform:rotate(90deg);transition:transform .2s;color:var(--accent)}
 .faq[open]>summary .i{transform:rotate(-90deg)}
 .faq>p{margin:0;padding:0 18px 16px;color:var(--ink-2,var(--ink))}
+.fam-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.fam-row:last-child{border-bottom:0}.fam-row b{display:block;word-break:break-all}.fam-row span{font-size:.9rem}
+.fam-code{font:700 1.6rem/1.2 'Space Mono',monospace;letter-spacing:.12em;text-align:center;margin:8px 0 14px}
+.prose h2{margin-top:22px}.prose p{max-width:68ch}
 .ck-form .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .step.compact{padding:14px 18px;align-items:center;margin:0;border-radius:0;border:0}
 .step.compact + .step.compact{border-top:1px solid var(--line)}
@@ -196,7 +199,7 @@ section > h2{margin-top:6px}
 
 /* living background */
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
-html[data-scene="page"] #scene{opacity:.72}
+html[data-scene="page"] #scene{opacity:.38}
 html[data-contrast="high"] #scene{opacity:.22}
 main h1,main h2,main > p,.page-h p,.profile-line,.hero .lede,.hero .wordmark{text-shadow:0 0 2px var(--paper),0 1px 16px var(--paper),0 0 28px var(--paper)}
 .card,.list:has(> .row-btn),.list:has(> .choice),.dir,.stack,.banner{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -292,6 +295,8 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 .tl-foot{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0 50px}
 .tl-foot a{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:.92rem;min-height:40px}
 .tl-foot .i{width:18px;height:18px}
+.tl-open{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:.92rem;min-height:44px;padding:0;cursor:pointer}.tl-open .i{width:18px;height:18px}
+.tl-txt .pill{display:inline-flex;margin-bottom:2px}.tl-txt span.pill::before{display:block}
 .tl-del{border:0;background:none;color:var(--signal);font:inherit;font-size:.9rem;min-height:40px;cursor:pointer}
 
 /* appointments */
@@ -343,12 +348,11 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 <main id="main" class="wrap" tabindex="-1"></main>
 <nav class="bottom no-print" aria-label="Main">
   <ul>
-    <li><a href="#/home" data-nav="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V20h-5.5v-5.5h-5V20H4z"/></svg>Home</a></li>
+    <li><a href="#/plan/steps" data-nav="plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg>My plan</a></li>
+    <li><a href="#/doctors" data-nav="team"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8"/></svg>Care team</a></li>
     <li><a href="#/care" data-nav="care"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Find care</a></li>
     <li><a href="#/resources" data-nav="resources"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11.5"/></svg>Resources</a></li>
-    <li><a href="#/board" data-nav="board"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.5H10l-5.5 4z"/></svg>Community</a></li>
-    <li><a href="#/plan" data-nav="plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg>My plan</a></li>
-    
+    <li><a href="#/faq" data-nav="faq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 16.6v.1"/></svg>Answers</a></li>
   </ul>
 </nav>
 <div id="live" class="sr" aria-live="polite"></div>
@@ -357,9 +361,10 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
-<script src="faq.js"></script><script src="board.js"></script>
+<script src="faq.js"></script>
 <script src="lifemap.js"></script>
 <script src="timeline.js"></script>
 <script src="appts.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

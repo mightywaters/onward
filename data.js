@@ -170,7 +170,6 @@ const RESOURCES = [
   { t: 'ALS Association care services', u: 'https://www.als.org', x: 'Local chapters run support groups for people with ALS and caregivers.', d: ['als'] },
   { t: 'Mental Health America: support groups', u: 'https://www.mhanational.org/find-support-groups', x: 'Online and in-person peer groups for stress, grief and depression.' },
   { t: 'NAMI support groups', u: 'https://www.nami.org/help', ph: '1-800-950-6264', x: 'Free peer-led groups for you and your family, in person and online.' },
-  { t: 'Onward community board', u: '#/board', x: 'Ask questions and share what worked with other Onward users.' },
   { t: 'r/spinalcordinjuries and r/wheelchairs', u: 'https://www.reddit.com/r/wheelchairs/', x: 'Active online communities of wheelchair users. Peer advice, not medical advice.', d: MOBILITY },
   { t: 'Apparelyzed forum', u: 'https://www.apparelyzed.com', x: 'Long-running online forum for spinal cord injury and paralysis.', d: ['sci','tm'] },
   { q: 'spinal cord injury support group', t: 'SCI support groups near you', x: 'Many rehab hospitals host monthly in-person groups.', d: ['sci','tm'] },

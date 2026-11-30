@@ -1,28 +1,44 @@
-# Onward (beta)
+# Onward
 
-A mobile web app for adults who are newly disabled wheelchair users, and the people helping them.
+Version 1 of a mobile web app for adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next.
 
-- **Find care:** rehab hospitals, SCI Model System centers, physiatrists, spine surgeons, neurologists, pain doctors, urologists, equipment suppliers, psychologists, counselors and more, sorted by distance from a zip code. Live data comes from the national NPI registry via the National Library of Medicine's free Clinical Tables API (no key needed).
-- **Resources:** ~150 vetted links, filtered by disability, age, veteran status and where the person is (hospital, rehab, nursing home, home).
-- **Community board:** questions, answers, what worked, ideas and stories, with Helpful and Report buttons.
-- **My plan:** setting-aware next steps with Now/Soon/Later priorities, equipment tracker, care team, medicines, and questions for the doctor. Saved only on the device; backup/restore and print included.
-- **Medicine lookup:** plain-language MedlinePlus guides.
+## What's in version 1
+- **My plan:** steps for your situation in two groups (Medical care & setup; Learn, rights & everyday life). Check what matters and it goes to My checklist, where each step has fields for dates, contacts, phone, reference numbers and notes. Also viewable as a timeline that mirrors the checklist. Appointments and Questions for the care team are tabs here too.
+- **Care team:** everyone helping with your care, one page per person with contact details and every appointment with them.
+- **Find care:** rehab hospitals, wheelchair clinics, specialists and more near a zip code, from the national NPI registry (National Library of Medicine Clinical Tables API, no key needed).
+- **Resources:** trusted organizations filtered to your condition and situation; the core topics first, the rest under "More topics."
+- **Answers:** 125 common questions with plain answers, searchable (in `faq.js`).
+- **Family & helpers:** sign in with an email code and invite family to see and update the same plan from their own phones.
+- **More tools (under Me):** timeline, equipment tracker, medicine lookup, "How it all connects" map, urgent warning signs.
 
 ## Files
-All files sit flat in the repo root. `data.js` holds every resource, step and equipment suggestion — edit it to add or fix links. `zips0–9.json` and `zip3index.json` are offline zip-code locations used to measure distance.
+All files sit flat in the repo root. `data.js` holds every step, resource and equipment suggestion. `faq.js` holds the questions and answers. `zips0-9.json` and `zip3index.json` are offline zip-code locations for distances.
 
 ## Publish
-Upload everything to a GitHub repo named `onward`, then Settings → Pages → deploy from the main branch. The site will be at https://mightywaters.github.io/onward/
+Upload everything to the GitHub repo `onward`, then Settings > Pages > deploy from the main branch: https://mightywaters.github.io/onward/
 When you change files, bump `VERSION` in `sw.js` so installed copies update.
+If `board.js` is still in your repo from an earlier version, delete it; it is no longer used.
 
-## Community board (Supabase)
-The board works right away in **preview mode** (posts stay on each device). To make it a real shared board:
+## Turn on family sharing (Supabase, free to start)
+Until this is done, the app works fully on one phone and Family & helpers says "not set up yet."
 
-1. Create a free account at https://supabase.com and click **New project** (any name, e.g. `onward`). Save the database password somewhere safe.
-2. In the project, open **SQL Editor > New query**, paste everything from `supabase-setup.sql`, and click **Run**.
-3. Open **Project Settings > API**. Copy the **Project URL** and the **anon public** key.
-4. Paste them into `config.js` between the quotes, then upload `config.js` to GitHub.
+1. Create a free account at https://supabase.com and click **New project** (name it `onward`). Save the database password somewhere safe.
+2. Open **SQL Editor > New query**, paste everything from `supabase-setup.sql`, and click **Run**.
+3. Open **Authentication > Sign In / Providers > Email** and make sure Email is enabled.
+4. Open **Authentication > Emails > Magic Link** and replace the message with a code, for example:
+   `<h2>Your Onward code</h2><p>Enter this code in Onward: <b>{{ .Token }}</b></p><p>It expires in 1 hour.</p>`
+   (Do the same for **Confirm signup**.) This makes Supabase send a 6-digit code instead of a link.
+5. Open **Authentication > URL Configuration** and set Site URL to `https://mightywaters.github.io/onward/`.
+6. Open **Project Settings > API**. Copy the **Project URL** and the **anon public** key into `config.js`, then upload `config.js` to GitHub.
 
-The anon key is meant to be public; the database rules in `supabase-setup.sql` only allow reading visible posts, adding posts and replies, and marking Helpful or Report.
+Supabase's built-in email service only sends a few emails per hour. Before launch, connect your own email sender under **Authentication > Emails > SMTP Settings** (for example Resend or Postmark).
 
-**Moderating:** in Supabase, open **Table Editor > posts** (or **replies**). Set `hidden` to `true` to remove something, `false` to bring it back. Anything reported by 3 people hides itself until you review it.
+### How sharing works
+- The wheelchair user signs in first; their plan becomes the shared plan (they are the owner).
+- They tap **Invite someone**; each invite link works once and expires in 7 days.
+- Every phone keeps a copy and works offline. Each step, person and appointment carries its own change time, so different people can edit different things at once; if two people change the same thing, the later change wins.
+- The owner can remove helpers. A removed helper's phone clears the plan on its next sync.
+- **Delete my account** removes the account and the owner's shared plan from the database.
+
+### Privacy before launch
+Storing health details on a server brings Onward under the FTC Health Breach Notification Rule. The Privacy screen in the app is a draft; have a lawyer who knows health apps review it before public launch, and don't add analytics or ad tools that receive health details.

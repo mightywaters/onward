@@ -35,7 +35,6 @@ window.OnwardBrand = { markHTML };
 
 /* animation */
 const reduce = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function place(svg, k, now) {
   const p = svg.querySelector('.bm-path'), r = svg.querySelector('.bm-rider'); if (!p || !r) return;
   const L = p.getTotalLength(), a = p.getPointAtLength(L * k), b = p.getPointAtLength(Math.min(L, L * k + 2));
@@ -44,10 +43,31 @@ function place(svg, k, now) {
   const spin = r.querySelector('.bm-spin'); if (spin) spin.setAttribute('transform', `rotate(${(L * k * 7) % 360} 0 -8)`);
   const arm = r.querySelector('.bm-arm'); if (arm) arm.setAttribute('transform', `rotate(${Math.sin(now / 520) * 10} -0.2 -21)`);
 }
-const CYCLE = 18000, TRAVEL = 14000;
-/* keep the rider well inside the route: never parked on the start ring or under the pin */
-const K0 = .16, K1 = .84, KSTILL = .62;
-const along = t => K0 + (K1 - K0) * ease(t);
+const CYCLE = 14000, TRAVEL = 10000;
+/* the rider covers the middle two-thirds of the old trip (a third shorter), centered on the route */
+const K0 = .273, K1 = .727, KSTILL = .6;
+/* slower uphill, faster downhill: time spent on each small piece of the route depends on its slope */
+let table = null;
+function buildTable(p) {
+  const L = p.getTotalLength(), N = 160, ks = [], ts = [0];
+  let prev = p.getPointAtLength(L * K0), T = 0;
+  for (let i = 1; i <= N; i++) {
+    const k = K0 + (K1 - K0) * i / N, pt = p.getPointAtLength(L * k), ds = Math.hypot(pt.x - prev.x, pt.y - prev.y) || 1e-6;
+    const slope = (pt.y - prev.y) / ds;                       // + = downhill (screen y grows downward)
+    const x = i / N, ramp = 0.45 + 0.55 * Math.min(1, x / 0.08, (1 - x) / 0.08); // gentle start and stop
+    const speed = Math.max(0.4, Math.min(1.9, 1 + 1.5 * slope)) * ramp;
+    T += ds / speed; ts.push(T); ks.push(k); prev = pt;
+  }
+  ks.unshift(K0);
+  return { ks, ts: ts.map(v => v / T) };
+}
+function along(u, p) {
+  if (!table) table = buildTable(p);
+  const { ks, ts } = table; let lo = 0, hi = ts.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= u) lo = m; else hi = m; }
+  const f = (u - ts[lo]) / ((ts[hi] - ts[lo]) || 1);
+  return ks[lo] + (ks[hi] - ks[lo]) * Math.max(0, Math.min(1, f));
+}
 function frame(now) {
   const marks = document.querySelectorAll('.brandmark svg.bm-route');
   const still = reduce();
@@ -56,7 +76,7 @@ function frame(now) {
     if (still) { place(svg, KSTILL, 0); r.style.opacity = 1; return; }
     const t = now % CYCLE, lap = Math.floor(now / CYCLE);
     if (r.dataset.lap !== String(lap)) { r.dataset.lap = lap; const C = window.OnwardRiderColors ? OnwardRiderColors() : null; if (C) r.style.setProperty('--bm-rider', C[lap % C.length]); }
-    if (t < TRAVEL) { place(svg, along(t / TRAVEL), now); r.style.opacity = t < 600 ? t / 600 : 1; }
+    if (t < TRAVEL) { place(svg, along(t / TRAVEL, svg.querySelector('.bm-path')), now); r.style.opacity = t < 600 ? t / 600 : 1; }
     else { place(svg, K1, now); r.style.opacity = Math.max(0, 1 - (t - TRAVEL) / 1400); }
   });
   if (!still && !document.hidden) requestAnimationFrame(frame);

@@ -1,4 +1,4 @@
-/* Onward — Common questions, answered. A searchable library on the Community tab.
+/* Onward — Questions & answers: a searchable library of common questions, its own tab in the app.
    Written by Onward from public, trusted sources. General information only — not medical, legal or financial advice. */
 (() => {
 'use strict';
@@ -139,7 +139,7 @@ const F = [
 ['feel', 'Will I still be able to have sex and relationships?', 'Yes. Sexual function may change, but intimacy, pleasure and relationships are absolutely possible. Ask your rehab team; they can help with function, sensation, positioning and fertility.'],
 ['feel', 'Can I still have children?', 'Many people with disabilities become parents. Ask your doctor about fertility, pregnancy and adaptive parenting. Groups for disabled parents share practical tips.'],
 ['feel', 'How do I handle people staring or asking questions?', 'You get to decide how much to share. Some people have a short, practiced answer; others choose not to answer. Peer groups are a good place to swap approaches.'],
-['feel', 'I feel lonely. Where can I meet people who get it?', 'Try a peer mentor, a support group, adaptive sports or an online community. The Community tab and "Find a group" can point you to options near you and online.'],
+['feel', 'I feel lonely. Where can I meet people who get it?', 'Try a peer mentor, a support group, adaptive sports or an online community. Resources, then "Community groups," lists options near you and online.'],
 ['feel', 'How do couples cope with a new disability?', 'Roles often change, which can be hard. Keep talking, protect time as partners and not only as caregiver and patient, and consider couples counseling.'],
 ['feel', 'Where can I get help right now if I\'m in crisis?', 'Call or text 988 for the Suicide & Crisis Lifeline, available 24/7. If you or someone else is in immediate danger, call 911.'],
 
@@ -156,4 +156,37 @@ const F = [
 ];
 window.ONWARD_FAQ = F.map(([t, q, a], i) => ({ id: 'f' + i, topic: T[t], q, a }));
 window.ONWARD_FAQ_TOPICS = Object.values(T).sort((a, b) => a.replace(/^The /, '').localeCompare(b.replace(/^The /, '')));
+/* ---------- the Questions & answers screen ---------- */
+const A = window.OnwardApp; if (!A) return;
+const { V, esc, ic, S, save, toast, micButton, wireMics } = A;
+const $ = s => document.querySelector(s);
+const main = document.getElementById('main');
+const fq = { q: '', topic: '' };
+V.faq = () => {
+  const F = window.ONWARD_FAQ, TP = window.ONWARD_FAQ_TOPICS;
+  main.innerHTML = `<div class="page-h"><h1>Questions &amp; answers</h1><p class="muted">${F.length} common questions from people who are new to using a wheelchair, with plain answers. Search, or browse by topic.</p></div>
+    <label class="field" for="fqq">Search questions</label>
+    <div class="inputrow"><input id="fqq" type="search" value="${esc(fq.q)}" autocomplete="off" placeholder="Try: ramp, SSDI, cushion, pain">${micButton('fqq', false)}</div>
+    <div class="inputrow" style="margin-top:10px"><select id="fqt" aria-label="Topic"><option value="">All topics</option>${TP.map(t => `<option ${fq.topic === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    <p class="muted" id="fqn" role="status" style="margin-top:12px"></p>
+    <div id="fql" class="faq-list"></div>
+    <section class="card" style="margin-top:18px"><h2>Didn't find your question?</h2><p class="muted">Save it to ask your care team at your next visit. It goes to My plan, under Questions.</p>
+      <label class="field" for="fqask">Your question</label><div class="inputrow"><input id="fqask" type="text" autocomplete="off">${micButton('fqask', false)}</div>
+      <p style="margin-top:12px"><button class="btn block" id="fqsave">${ic('plus')}Save to my questions</button></p></section>
+    <p class="foot">Answers are written by Onward from public sources like Medicare.gov, SSA.gov, MSKTC and national disability organizations. They're general information, not medical, legal or financial advice. Ask your own care team about your situation.</p>`;
+  const draw = () => {
+    const words = fq.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const L = F.filter(x => (!fq.topic || x.topic === fq.topic) && words.every(w => (x.q + ' ' + x.a + ' ' + x.topic).toLowerCase().includes(w)));
+    $('#fqn').textContent = `${L.length} question${L.length === 1 ? '' : 's'}${fq.topic ? ' in ' + fq.topic : ''}${words.length ? ' matching "' + fq.q.trim() + '"' : ''}`;
+    const groups = fq.topic ? [fq.topic] : TP;
+    $('#fql').innerHTML = groups.map(t => { const G = L.filter(x => x.topic === t).sort((a, b) => a.q.localeCompare(b.q)); return G.length ? `<h2 class="faq-h">${esc(t)}</h2><div class="stack">${G.map(x => `<details class="faq"><summary><span>${esc(x.q)}</span>${ic('chev')}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>` : ''; }).join('') || '<p>No questions match. Try a different word, or save your question below to ask your care team.</p>';
+  };
+  let tm; $('#fqq').addEventListener('input', e => { fq.q = e.target.value; $('#fqask').value = e.target.value; clearTimeout(tm); tm = setTimeout(draw, 150); });
+  $('#fqt').onchange = e => { fq.topic = e.target.value; draw(); };
+  $('#fqask').value = fq.q;
+  $('#fqsave').onclick = () => { const v = $('#fqask').value.trim(); if (!v) return; S.questions.push({ id: Math.random().toString(36).slice(2, 9), q: v, a: '', done: false }); save(); $('#fqask').value = ''; toast('Saved to My plan, Questions'); };
+  draw(); wireMics(main);
+};
+/* old community board links now open the library */
+V.board = V.post = V.newpost = () => { location.replace('#/faq'); };
 })();
