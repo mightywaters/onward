@@ -8,7 +8,7 @@
 const A = window.OnwardApp; if (!A) return;
 const { V, esc, ic, S, save, toast, say, micButton, wireMics, PAIRS, mySteps, info, setDone, grpOf, GROUPS, PRI, CK_STATUS, fmtD,
   lookupZip, searchCare, disMatch, relItem, visibleCats, wireAllToggle, moreLinks, wireSave, icFor, titleCase, personName, fmtMi, fmtPhone,
-  telHref, mapsHref, searchHref, miles, setLabel, disLabel, uid, planQs, planEquip, planMeds, sharePlan, CORE, byName, addToTeam } = A;
+  telHref, mapsHref, searchHref, miles, setLabel, disLabel, uid, planQs, planEquip, planMeds, sharePlan, CORE, byName, addToTeam, ordered } = A;
 const $ = s => document.querySelector(s);
 const main = document.getElementById('main');
 
@@ -145,18 +145,35 @@ V.plan = (tab) => {
   $('#addStep').onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); save(); toast('Step added to ' + PRI[np]); V.plan(); };
   const u = $('#unhide'); if (u) u.onclick = () => { S.hidden = {}; save(); V.plan(); };
 };
+let reorder = false;
+function moveIn(k, id, dir) {
+  const all = ordered(mySteps()), ids = all.map(s => s.id), B = all.filter(s => bucketOf(s) === k).map(s => s.id);
+  const i = B.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= B.length) return false;
+  [B[i], B[j]] = [B[j], B[i]];
+  const inB = new Set(B); let q = 0; S.order = ids.map(x => inB.has(x) ? B[q++] : x); save(); return true;
+}
 function planBucket(k) {
-  const all = mySteps(), L = all.filter(s => bucketOf(s) === k), name = BUCKETS.find(b => b[0] === k)[1];
+  const all = ordered(mySteps()), L = all.filter(s => bucketOf(s) === k), name = BUCKETS.find(b => b[0] === k)[1];
   const idx = BUCKETS.findIndex(b => b[0] === k), nxt = BUCKETS[idx + 1];
-  const order = { med: 0, life: 1 };
-  L.sort((a, b) => (order[grpOf(a)] - order[grpOf(b)]));
+  const rowHTML = (s, n) => reorder
+    ? `<div class="row13 step13" data-step="${esc(s.id)}"><div class="rt"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></div>
+        <button class="mv13" data-mv="-1" ${n === 0 ? 'disabled' : ''} aria-label="Move up: ${esc(s.t)}">${ic('chev', 'up')}</button><button class="mv13" data-mv="1" ${n === L.length - 1 ? 'disabled' : ''} aria-label="Move down: ${esc(s.t)}">${ic('chev', 'down')}</button></div>`
+    : `<div class="row13 step13" data-step="${esc(s.id)}"><button class="ck13 over" role="checkbox" aria-checked="${s.done}" aria-label="Done: ${esc(s.t)}"><span class="box13" aria-hidden="true">${s.done ? ic('check') : ''}</span></button><div class="rt"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></a></div><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`;
   main.innerHTML = top13({ title: name, sub: bucketSub(L), back: ['#/plan', 'My plan'], tone: BTONE[k] }) +
-    (L.length ? rows(L.map(s => `<div class="row13 step13" data-step="${esc(s.id)}"><button class="ck13 over" role="checkbox" aria-checked="${s.done}" aria-label="Done: ${esc(s.t)}"><span class="box13" aria-hidden="true">${s.done ? ic('check') : ''}</span></button><div class="rt"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></a></div><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`).join(''), name + ' steps')
+    (L.length > 1 ? `<div class="bar13"><button class="btn small ${reorder ? '' : 'secondary'}" id="reBtn" aria-pressed="${reorder}">${reorder ? ic('check') + 'Done changing order' : ic('list') + 'Change order'}</button></div>` : '') +
+    (L.length ? rows(L.map(rowHTML).join(''), name + ' steps')
       : `<div class="empty13"><p>${k === 'done' ? 'Nothing finished yet. Tap the box next to a step when it is done.' : k === 'waiting' ? 'Nothing waiting. When you are waiting to hear back on a step, set its status to Waiting.' : 'No steps here right now.'}</p></div>`) +
-    (nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all steps', i: 'deep', size: 'xl' }));
+    (reorder ? '' : nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all steps', i: 'deep', size: 'xl' }));
+  const rb = $('#reBtn'); if (rb) rb.onclick = () => { reorder = !reorder; planBucket(k); if (!reorder) toast('Order saved'); };
   main.querySelectorAll('[data-step]').forEach(el => {
     const id = el.dataset.step;
-    el.querySelector('.ck13').onclick = () => { setDone(id, !S.done[id]); say(S.done[id] ? 'Marked done' : 'Marked not done'); toast(S.done[id] ? 'Done. Moved to Done.' : 'Moved back'); planBucket(k); };
+    const ck = el.querySelector('.ck13'); if (ck) ck.onclick = () => { setDone(id, !S.done[id]); say(S.done[id] ? 'Marked done' : 'Marked not done'); toast(S.done[id] ? 'Done. Moved to Done.' : 'Moved back'); planBucket(k); };
+    el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+      if (!moveIn(k, id, +b.dataset.mv)) return;
+      say(b.dataset.mv === '-1' ? 'Moved up' : 'Moved down'); planBucket(k);
+      const again = main.querySelector(`[data-step="${CSS.escape(id)}"] [data-mv="${b.dataset.mv}"]`) || main.querySelector(`[data-step="${CSS.escape(id)}"] [data-mv]:not([disabled])`);
+      if (again) again.focus();
+    });
   });
 }
 function planOld(tab) {
@@ -175,7 +192,7 @@ V.step = (id) => {
   const p = S.prio[id] || s.p;
   main.innerHTML = top13({ title: s.t, sub: esc([s.custom ? GROUPS[s.g || 'life'][0] : GROUPS[grpOf(s)][0], I.due && 'due ' + fmtD(I.due)].filter(Boolean).join(' · ')), back: ['#/plan/' + b, bname], tone: 'deep' }) +
     `<div class="form13">
-      <div class="seg" role="group" aria-label="Status">${[['todo', 'To do'], ['doing', 'Working on it'], ['waiting', 'Waiting'], ['done', 'Done']].map(x => `<button class="chip" data-cs="${x[0]}" aria-pressed="${st === x[0]}">${x[1]}</button>`).join('')}</div>
+      <div class="seg status13" role="group" aria-label="Status">${[['todo', 'To do'], ['doing', 'Working on it'], ['waiting', 'Waiting'], ['done', 'Done']].map(x => `<button class="chip" data-cs="${x[0]}" aria-pressed="${st === x[0]}">${x[1]}</button>`).join('')}</div>
       ${s.x ? `<p class="muted" style="margin:14px 0 0">${esc(s.x)}</p>` : ''}
       ${f('due', 'Do by', 'date')}
       ${f('who', "Who's helping")}
