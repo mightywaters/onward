@@ -3,7 +3,7 @@
 Version 1 of a mobile web app for adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next.
 
 ## What's in version 1
-- **My plan:** steps for your situation in two groups (Medical care & setup; Learn, rights & everyday life). Check what matters and it goes to My checklist, where each step has fields for dates, contacts, phone, reference numbers and notes. Also viewable as a timeline that mirrors the checklist. Appointments and Questions for the care team are tabs here too.
+- **My plan:** steps for your situation, sorted into five big blocks: Now, Soon, Later, Waiting and Done. Tap a block to see its steps as rows; tap a step for its page with status, dates, who's helping, contacts, phone, reference numbers and notes. Also: Appointments, My questions, and a Timeline of the same steps.
 - **Care team:** everyone helping with your care, one page per person with contact details and every appointment with them.
 - **Find care:** rehab hospitals, wheelchair clinics, specialists and more near a zip code, from the national NPI registry (National Library of Medicine Clinical Tables API, no key needed).
 - **Resources:** trusted organizations filtered to your condition and situation; the core topics first, the rest under "More topics."
@@ -42,3 +42,7 @@ Supabase's built-in email service only sends a few emails per hour. Before launc
 
 ### Privacy before launch
 Storing health details on a server brings Onward under the FTC Health Breach Notification Rule. The Privacy screen in the app is a draft; have a lawyer who knows health apps review it before public launch, and don't add analytics or ad tools that receive health details.
+
+
+## Look (the "#13" format)
+Full-width color blocks for main choices in five color pairs (deep blue + sand, sky + navy, sand + deep blue, navy + sky, pale blue + navy). Long lists show the top 5 as blocks plus a See all block; full lists are white rows. Condensed capitals (Anton) only for titles of three words or fewer. The screens are in `pages13.js`.

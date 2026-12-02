@@ -9,7 +9,7 @@ const blank = () => ({
   profile: { setting: '', dis: [], cause: '', age: 'adult', vet: false, zip: '' },
   done: {}, prio: {}, hidden: {}, custom: [],
   equip: [], team: [], meds: [], questions: [],
-  prefs: { size: 'm', theme: 'dark', contrast: 'normal', motion: 'auto', scene: 'on', v2: 1 },
+  prefs: { size: 'm', theme: 'blue', contrast: 'normal', motion: 'auto', scene: 'on', v2: 1 },
   showAll: false
 });
 let S;
@@ -24,6 +24,7 @@ if ((S.team || []).length) { S.team.forEach(t => { if (!S.doctors.some(d => (d.n
 S.team = [];
 function addToTeam(p) { const n = (p.name || '').trim(); if (!n) return false; if (S.doctors.some(d => (d.name || '').toLowerCase() === n.toLowerCase())) return false; S.doctors.push(Object.assign({ id: Math.random().toString(36).slice(2, 9) }, p, { name: n })); return true; }
 if (!S.prefs.v2) { if (S.prefs.theme === 'auto') S.prefs.theme = 'dark'; S.prefs.v2 = 1; }
+if (!S.prefs.v3) { S.prefs.theme = 'blue'; S.prefs.v3 = 1; } // the Blue look is the new default
 const save = (quiet) => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!quiet && window.OnwardSync) OnwardSync.changed(); };
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -129,6 +130,11 @@ $('#sizeBtn').addEventListener('click', () => {
   S.prefs.size = { m: 'l', l: 'xl', xl: 'm' }[S.prefs.size] || 'm'; save(); applyPrefs();
   toast({ m: 'Text size: normal', l: 'Text size: large', xl: 'Text size: extra large' }[S.prefs.size]);
 });
+
+/* #13 colors: each row gets the next color pair (background, text), in this order. */
+const PAIRS = [['#2556D4', '#F1E4D4'], ['#5CBDF2', '#13234A'], ['#F1E4D4', '#2556D4'], ['#13234A', '#5CBDF2'], ['#A6DCF2', '#13234A']];
+function rampAt(i) { const [b, t] = PAIRS[i % PAIRS.length]; return `background:${b};color:${t}`; }
+function paintTabs(el) { if (!el || document.documentElement.dataset.theme !== 'blue') return; el.classList.add('tabstack'); const rows = [...el.children]; rows.forEach((r, i) => { r.setAttribute('style', rampAt(i, rows.length)); r.style.zIndex = rows.length - i; }); }
 
 /* alphabetical, ignoring a leading "The", "r/" or punctuation */
 const sortKey = s => String(s || '').replace(/^(the\s+|r\/)/i, '').replace(/^[^a-z0-9]+/i, '').toLowerCase();
@@ -395,9 +401,10 @@ V.care = (id) => {
   main.innerHTML = `<h1>Find care near you</h1>
     ${zipBox()}
     ${more.length ? '<h2 style="margin-top:18px">For your situation (A–Z)</h2>' : ''}
-    <div class="list">${fit.map(rowC).join('')}</div>
+    <div class="list" id="careTabs">${fit.map(rowC).join('')}</div>
     ${more.length ? `<h2 style="margin-top:22px">Other kinds of care (A–Z)</h2><div class="list">${more.map(rowC).join('')}</div>` : ''}
     <p class="foot">Listings come from the national NPI provider registry (CMS, via the National Library of Medicine). Registry details can be out of date, so call before you go. For quality ratings, use <a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noopener">Medicare Care Compare</a>.</p>`;
+  paintTabs($('#careTabs'));
   wireZipBox();
 };
 function zipBox() {
@@ -497,8 +504,9 @@ V.resources = (cat) => {
   const core = cats.filter(c => CORE.includes(c.cat)), more = cats.filter(c => !CORE.includes(c.cat));
   main.innerHTML = `<h1>Resources for you</h1>${showAllToggle()}
     <h2 style="margin-top:14px">Start here</h2>
-    <div class="list">${core.map(row).join('')}</div>
+    <div class="list" id="coreTabs">${core.map(row).join('')}</div>
     ${more.length ? `<details class="card more-res" style="margin-top:18px"><summary>More topics (${more.length})</summary><div class="list" style="margin-top:12px">${more.map(row).join('')}</div></details>` : ''}`;
+  paintTabs($('#coreTabs'));
   wireAllToggle(() => V.resources());
 };
 V.resCat = async (catId) => {
@@ -620,9 +628,9 @@ function ordered(list) {
   const pos = id => { const i = S.order.indexOf(id); return i < 0 ? 1e6 : i; };
   return list.map((s, i) => [s, i]).sort((x, y) => (pos(x[0].id) - pos(y[0].id)) || (x[1] - y[1])).map(x => x[0]);
 }
-const pickedSteps = () => ordered(mySteps().filter(s => S.pick[s.id]));
+const pickedSteps = () => ordered(mySteps());
 function setDone(id, on) { const I = info(id); if (on) { S.done[id] = true; I.status = 'done'; } else { delete S.done[id]; if (I.status === 'done') I.status = 'todo'; } save(); }
-function openCk(id) { info(id).open = true; planSub = 'mine'; ckFilter = S.done[id] ? 'done' : 'todo'; save(); if (location.hash === '#/plan/steps') V.plan('steps'); else location.hash = '#/plan/steps'; setTimeout(() => { const el = document.querySelector(`[data-ck="${CSS.escape(id)}"]`); if (el) { el.scrollIntoView({ block: 'center' }); const s = el.querySelector('summary'); if (s) s.focus(); } }, 60); }
+function openCk(id) { location.hash = '#/step/' + encodeURIComponent(id); }
 V.plan = (tab) => {
   tab = tab || 'steps';
   const tabs = [['steps', 'Checklist'], ['appts', 'Appointments'], ['qs', 'Questions']];
@@ -823,7 +831,7 @@ V.settings = () => {
       <div class="list"><a class="btn secondary block" href="#/setup/1">Change where I am</a><a class="btn secondary block" href="#/setup/2">Change disability</a><a class="btn secondary block" href="#/setup/3">Change age or veteran status</a><a class="btn secondary block" href="#/setup/4">Change zip code</a></div></section>
     <section class="card"><h2>Easier to use</h2>
       <p><b>Text size</b></p>${seg('size', [['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
-      <p style="margin-top:14px"><b>Colors</b></p>${seg('theme', [['dark', 'Night'], ['light', 'Day'], ['auto', 'Match my phone']])}
+      <p style="margin-top:14px"><b>Colors</b></p>${seg('theme', [['blue', 'Blue'], ['dark', 'Night'], ['light', 'Day'], ['auto', 'Match my phone']])}
       <p style="margin-top:14px"><b>Moving background</b></p>${seg('scene', [['on', 'On'], ['off', 'Off']])}
       <p style="margin-top:14px"><b>Contrast</b></p>${seg('contrast', [['normal', 'Normal'], ['high', 'High contrast']])}
       <p style="margin-top:14px"><b>Motion</b></p>${seg('motion', [['auto', 'Match my phone'], ['reduce', 'Reduce motion']])}
@@ -848,25 +856,26 @@ V.settings = () => {
   $('#shareApp').onclick = async () => { const url = 'https://mightywaters.github.io/onward/'; if (navigator.share) { try { await navigator.share({ title: 'Onward', url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } } };
 };
 
-window.OnwardApp = { V, esc, ic, S, save, toast, say, micButton, wireMics, back, disLabel, route: () => route(), pickedSteps, setDone, openCk, grpOf, GROUPS, PRI, CK_STATUS, fmtD, addToTeam };
+window.OnwardApp = { V, esc, ic, S, save, toast, say, micButton, wireMics, back, disLabel, route: () => route(), pickedSteps, setDone, openCk, grpOf, GROUPS, PRI, CK_STATUS, fmtD, addToTeam, paintTabs,
+  PAIRS, mySteps, info, lookupZip, searchCare, disMatch, relItem, visibleCats, wireAllToggle, moreLinks, wireSave, icFor, titleCase, personName, fmtMi, fmtPhone, telHref, mapsHref, searchHref, miles, setLabel, myDis, uid, planQs, planEquip, planMeds, sharePlan, CORE, addPick, dropPick, ordered, byName };
 
 /* ---------------- router ---------------- */
 function route() {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const h = location.hash.replace(/^#\/?/, '');
-  const [view, arg] = h.split('/');
+  const [view, ...args] = h.split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }); const arg = args[0];
   if (window.OnwardScene) OnwardScene.set({ mode: (!S.onboarded && !['setup', 'done', 'urgent', 'join', 'signin', 'privacy'].includes(view)) || view === 'welcome' ? 'hero' : 'page' });
   if (!S.onboarded && !['setup', 'done', 'welcome', 'urgent', 'join', 'signin', 'privacy'].includes(view)) { V.welcome(); markNav(''); return; }
   const fn = V[view] || V.home;
-  fn(arg);
+  fn(...args);
   markNav(view || 'home');
   window.scrollTo(0, 0);
 }
 function markNav(view) {
-  const map = { home: 'plan', settings: '', privacy: '', family: '', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', faq: 'faq', board: 'faq', post: 'faq', newpost: 'faq', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'team', doctor: 'team', urgent: '' };
+  const map = { home: 'plan', settings: '', privacy: '', family: '', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', faq: 'faq', board: 'faq', post: 'faq', newpost: 'faq', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'team', doctor: 'team', step: 'plan', urgent: '' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', faq: 'Questions & answers', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'Care team', doctor: 'Care team' };
+  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', faq: 'Questions & answers', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'Care team', doctor: 'Care team', step: 'My plan' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

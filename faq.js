@@ -155,6 +155,7 @@ const F = [
 ['health', 'What vaccines are recommended for wheelchair users?', 'Many people with neuromuscular or breathing problems are at higher risk from flu, COVID-19 and pneumonia. Ask your doctor which vaccines are right for you.']
 ];
 window.ONWARD_FAQ = F.map(([t, q, a], i) => ({ id: 'f' + i, topic: T[t], q, a }));
+window.ONWARD_FAQ_KEYS = T;
 window.ONWARD_FAQ_TOPICS = Object.values(T).sort((a, b) => a.replace(/^The /, '').localeCompare(b.replace(/^The /, '')));
 /* ---------- the Questions & answers screen ---------- */
 const A = window.OnwardApp; if (!A) return;
