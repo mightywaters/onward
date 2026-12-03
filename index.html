@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Onward — help for life after a new disability</title>
 <meta name="description" content="Find rehab hospitals, wheelchair clinics, specialists, benefits and community near you — and organize your next steps after a new disability.">
-<meta name="theme-color" content="#13234A">
+<meta name="theme-color" content="#232326">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Onward">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800&family=Space+Mono:wght@400;700&family=Public+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800&family=Space+Mono:wght@400;700&family=Public+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Onward — wayfinding: quiet surfaces, one harbor blue, thin lines, one route line as the signature */
 :root{
@@ -63,7 +63,7 @@ html[data-theme="blue"],html[data-theme="blue"][data-scene="hero"]{background:#F
 html[data-theme="blue"] header.top{background:var(--navy);color:var(--sand);backdrop-filter:none}
 html[data-theme="blue"] .brand{color:var(--sand);gap:10px}
 html[data-theme="blue"] .brand .mark{width:34px;height:34px;border-radius:9px;display:block;flex:none}
-html[data-theme="blue"] .brand .word{font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+html[data-theme="blue"] .brand .word{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
 html[data-theme="blue"] header.top .iconbtn,html[data-theme="blue"] header.top #meBtn{background:rgba(241,228,212,.14);color:var(--sand)}
 html[data-theme="blue"] header.top .iconbtn[aria-current="page"],html[data-theme="blue"] header.top #meBtn[aria-current="page"]{background:var(--sky);color:var(--navy)}
 html[data-theme="blue"][data-scene="hero"] header.top{background:var(--deep)}
@@ -491,13 +491,148 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 .tl-opt[aria-pressed="true"] .tl-opt-ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tl-pickbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:12px 12px 12px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line-2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:600}
 @media print{nav.bottom,header.top,.no-print,.actions,.acts{display:none!important}body{padding:0;background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}}
+
+/* ===== Charcoal & Curb Gold (Dec 2026) =====
+   White cards on Charcoal; ONE Curb Gold card per screen = the next step. Atkinson Hyperlegible Next.
+   Charcoal #232326 · Card White #FFF · Curb Gold #FFE674 · Ink #17171A · Slate #5B5E66 · Bar #34343A
+   Done Green #23784C · Link Blue #2C6FA8 · Alert Red #B8323B · Mist (Light page) #F3F1EC.
+   Gold never sits on white as text or a thin line: only as a filled card or tab, with Ink text. */
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400;font-display:swap;src:url(ahn-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:700;font-display:swap;src:url(ahn-700.woff2) format("woff2")}
+html[data-theme="blue"]{--paper:#232326;--surface:#FFFFFF;--ink:#17171A;--slate:#5B5E66;--accent:#2C6FA8;--accent-ink:#FFFFFF;--focus:#FFE674;--gold:#FFE674;--char:#232326;--bar:#34343A;--done:#23784C;--link:#2C6FA8;--alert:#B8323B;--pagetext:#F3F1EC;--pagequiet:rgba(243,241,236,.86)}
+html[data-theme="blue"][data-page="light"]{--paper:#F3F1EC;--pagetext:#17171A;--pagequiet:#5B5E66}
+html[data-theme="blue"],html[data-theme="blue"][data-scene="hero"]{background:var(--paper)!important}
+html[data-theme="blue"] body{font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:1.0625rem}
+html[data-theme="blue"] *{text-shadow:none!important}
+html[data-theme="blue"] header.top,html[data-theme="blue"][data-scene="hero"] header.top{background:var(--char)!important;border:0}
+html[data-theme="blue"] .brand{color:#FFFFFF}
+html[data-theme="blue"] .brand .mark{width:36px;height:36px;border-radius:9px}
+html[data-theme="blue"] header.top .iconbtn,html[data-theme="blue"] header.top #meBtn{min-width:56px;min-height:56px;background:rgba(255,255,255,.12);color:#FFFFFF;border-color:transparent}
+html[data-theme="blue"] header.top .iconbtn[aria-current="page"],html[data-theme="blue"] header.top #meBtn[aria-current="page"]{background:var(--gold);color:var(--ink)}
+/* text that sits straight on the page */
+html[data-theme="blue"] main > h1,html[data-theme="blue"] main > h2,html[data-theme="blue"] main > h3,html[data-theme="blue"] main > p,html[data-theme="blue"] main > .muted,html[data-theme="blue"] main > label,html[data-theme="blue"] main > .field,html[data-theme="blue"] .sec13,html[data-theme="blue"] .stat13,html[data-theme="blue"] .skip13,html[data-theme="blue"] .foot{color:var(--pagetext)!important}
+html[data-theme="blue"] main > p.muted,html[data-theme="blue"] .foot,html[data-theme="blue"] .stat13{color:var(--pagequiet)!important}
+html[data-theme="blue"] .foot a,html[data-theme="blue"] .skip13 a,html[data-theme="blue"] main > p a,html[data-theme="blue"] .linkbtn{color:var(--gold)!important}
+html[data-theme="blue"][data-page="light"] .foot a,html[data-theme="blue"][data-page="light"] .skip13 a,html[data-theme="blue"][data-page="light"] main > p a,html[data-theme="blue"][data-page="light"] .linkbtn{color:var(--link)!important}
+/* older pages: their title band becomes a white card */
+html[data-theme="blue"] main > h1,html[data-theme="blue"] main > .page-h{--bk:#FFFFFF!important;--tx:var(--ink)!important;background:#FFFFFF!important;color:var(--ink)!important;box-shadow:none!important;clip-path:none!important;border-radius:22px;margin:-12px -12px 8px!important;padding:16px 18px!important}
+html[data-theme="blue"] main > .page-h h1,html[data-theme="blue"] main > .page-h p{color:var(--ink)!important}
+html[data-theme="blue"] main > .page-h .muted{color:var(--slate)!important;opacity:1}
+html[data-theme="blue"] h1{font-weight:700;letter-spacing:-.015em}
+/* cards */
+html[data-theme="blue"] .card,html[data-theme="blue"] .list:has(> .row-btn),html[data-theme="blue"] .dir,html[data-theme="blue"] .banner{background:#FFFFFF;color:var(--ink);border:0;border-radius:22px;box-shadow:none}
+html[data-theme="blue"] a{color:var(--link)}
+html[data-theme="blue"] .btn{min-height:56px;border-radius:18px;background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+html[data-theme="blue"] .btn.secondary{background:#FFFFFF;color:var(--ink);border:1.5px solid #D8D6D0;box-shadow:none}
+html[data-theme="blue"] .btn.small{min-height:48px}
+html[data-theme="blue"] .chip{min-height:48px;background:#F3F1EC;color:var(--ink);border-color:transparent}
+html[data-theme="blue"] .chip[aria-pressed="true"],html[data-theme="blue"] .tabs .chip[aria-selected="true"],html[data-theme="blue"] .form13 .chip[aria-pressed="true"]{background:var(--gold)!important;color:var(--ink)!important;border-color:var(--gold)!important}
+html[data-theme="blue"] .form13 .chip{background:#F3F1EC!important}
+html[data-theme="blue"] input[type=text],html[data-theme="blue"] input[type=tel],html[data-theme="blue"] input[type=search],html[data-theme="blue"] input[type=date],html[data-theme="blue"] input[type=time],html[data-theme="blue"] input[type=email],html[data-theme="blue"] textarea,html[data-theme="blue"] select{min-height:52px;border-radius:14px;border:1.5px solid #D8D6D0;background:#FFFFFF;color:var(--ink);font-size:1.0625rem}
+html[data-theme="blue"] .check,html[data-theme="blue"] .box13{border-color:var(--ink)}
+html[data-theme="blue"] .check[aria-checked="true"],html[data-theme="blue"] .ck13[aria-checked="true"] .box13{background:var(--done);border-color:var(--done);color:#FFFFFF}
+html[data-theme="blue"] :focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}
+/* bottom bar */
+html[data-theme="blue"] nav.bottom{background:var(--bar)!important;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+html[data-theme="blue"] nav.bottom a{color:rgba(255,255,255,.78)!important;min-height:64px}
+html[data-theme="blue"] nav.bottom a[aria-current="page"]{color:var(--gold)!important}
+html[data-theme="blue"] nav.bottom a[aria-current="page"]::before{background:var(--gold)!important;height:3px}
+/* #13 building blocks as cards */
+.top13{background:#FFFFFF;color:#17171A;border-radius:22px;margin:-12px -12px 8px;padding:16px 18px 18px}
+.top13 h1.sen,html[data-theme="blue"] .top13 h1.sen{font-family:inherit;font-size:1.75rem;font-weight:700;line-height:1.15;letter-spacing:-.015em}
+.top13 h1.cap,html[data-theme="blue"] .top13 h1.cap{font-family:inherit;font-size:2rem;font-weight:700;letter-spacing:.04em}
+.cap{font-family:inherit!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.04em}
+.sub13{color:#5B5E66!important;opacity:1!important;font-size:.9rem}
+.bk13{color:#2C6FA8!important;opacity:1!important;font-size:.95rem;min-height:44px}
+.blk13{width:calc(100% + 24px)!important;margin:0 -12px 8px!important;border-radius:22px;min-height:80px;padding:16px 18px;box-shadow:none!important}
+.blk13 .cap{font-size:1.5rem}.blk13 .sen{font-size:1.25rem;font-weight:700}
+.blk13.xl .cap{font-size:1.6rem}.blk13.xxl{min-height:84px}.blk13.xxl .cap{font-size:1.6rem}
+.blk13 small{opacity:1!important;color:#5B5E66}.blk13.gold small{color:#3A3320}
+.blk13.on{box-shadow:none!important}
+.blk13 .chev13 .i{width:24px;height:24px}
+.k13{display:block;font-weight:700;margin:0 0 4px!important;color:#3A3320!important}
+.call13{width:56px!important;height:56px!important;background:#F3F1EC!important;color:#2C6FA8!important}
+.blk13.gold .call13{background:rgba(255,255,255,.55)!important;color:#17171A!important}
+.rows13,.form13,.zip13,.ans13,.search13,.ask13,.empty13,.bar13,.note13{margin:0 -12px 8px!important;border-radius:22px;overflow:hidden;background:#FFFFFF}
+.zip13,.search13{border-bottom:0!important}
+.row13{min-height:68px;color:#17171A}.row13 .rt b{color:#17171A}.row13 .rt small{color:#5B5E66}.row13:last-child{border-bottom:0}
+.row13 .chev13{color:#17171A}
+.let13{margin:0!important;background:#F3F1EC;color:#17171A;font-family:inherit!important;font-weight:700;font-size:1rem}
+.ph13{color:#2C6FA8}.lead13,.mv13{background:#F3F1EC;color:#17171A}
+.mv13{width:56px;height:56px}
+.ck13{min-width:56px;min-height:56px;justify-content:center}.box13{width:30px;height:30px}
+.prog13{margin:0 -12px 8px!important;border-radius:6px;background:rgba(255,255,255,.18)}.prog13 i{background:#FFE674!important;border-radius:6px}
+html[data-page="light"] .prog13{background:rgba(0,0,0,.1)}
+.first13{margin-top:-12px!important}
+.status13 .chip{min-height:52px!important}
+.band13{display:block;height:8px;background:linear-gradient(90deg,#CF7280 0 20%,#EEDE77 20% 40%,#E8E8E8 40% 60%,#7AC1E0 60% 80%,#3AB17E 80%)}
+.hero13-top .band13{position:absolute;left:0;right:0;top:0}
+.bandline{margin:0 -12px 8px;border-radius:8px}
+/* welcome */
+.hero13{margin:-12px -12px 0!important;gap:8px}
+.hero13 .blk13{width:100%!important;margin:0!important}
+.hero13-top{position:relative;overflow:hidden;background:#FFFFFF;color:#17171A;border-radius:22px;padding:30px 20px 24px}
+.hero13 .h13a{display:block;font-size:clamp(2.6rem,13vw,3.6rem);font-weight:700;line-height:1;letter-spacing:-.02em}
+.hero13 .h13s{font-family:inherit!important;font-size:1.45rem}
+.hero13 .h13p{color:#5B5E66!important}
+.blk13.gold{background:#FFE674;color:#17171A}
+html[data-theme="blue"] #main:focus,html[data-theme="blue"] #main:focus-visible{outline:none!important}
+.back .btn,html[data-theme="blue"] main > p.back a{color:var(--link)!important}
+.pick13 .ck13{justify-content:flex-start!important}
+html[data-theme="blue"] main{color:var(--pagetext)}
+html[data-theme="blue"] main .muted{color:var(--pagequiet)}
+html[data-theme="blue"] :is(.card,.top13,.blk13,.form13,.rows13,.ans13,.ask13,.empty13,.zip13,.page-h,.dir,.banner,.list:has(> .row-btn),.search13,.note13,.hero13-top,section.card,details.card,article.card){color:var(--ink)}
+html[data-theme="blue"] :is(.card,.top13,.form13,.rows13,.ans13,.ask13,.empty13,.zip13,.page-h,.dir,.banner,.list:has(> .row-btn),.search13,.hero13-top) .muted{color:var(--slate)!important}
+html[data-page="light"] :is(.top13,.blk13:not(.gold),.rows13,.form13,.zip13,.search13,.ans13,.ask13,.empty13,.card,.hero13-top,.page-h,main > h1){box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06)!important}
+/* alerts keep red */
+html[data-theme="blue"] .banner{border-left:6px solid var(--alert)}
+
+/* ===== #1 Curb Gold Display layout (Dec 3): stacked cards, big tight headlines, black pills, floating black tab bar ===== */
+:root{--gold:#FFE674}
+html[data-theme="blue"] .top13,html[data-theme="blue"] .blk13,html[data-theme="blue"] .rows13,html[data-theme="blue"] .form13,html[data-theme="blue"] .zip13,html[data-theme="blue"] .search13,html[data-theme="blue"] .ans13,html[data-theme="blue"] .ask13,html[data-theme="blue"] .empty13,html[data-theme="blue"] .bar13,html[data-theme="blue"] .note13,html[data-theme="blue"] .card,html[data-theme="blue"] .hero13-top,html[data-theme="blue"] main > .page-h,html[data-theme="blue"] main > h1{border-radius:28px!important}
+.blk13,.rows13,.form13,.zip13,.search13,.ans13,.ask13,.empty13,.note13,.bar13{margin-bottom:6px!important}
+.top13{margin-bottom:6px!important;padding:14px 20px 18px!important}
+.top13 h1.sen,html[data-theme="blue"] .top13 h1.sen{font-family:Inter,"Atkinson Hyperlegible Next",sans-serif!important;font-weight:600!important;font-size:2rem!important;line-height:1.03!important;letter-spacing:-.035em!important}
+.top13 h1.cap,html[data-theme="blue"] .top13 h1.cap{font-family:Inter,sans-serif!important;font-weight:600!important;text-transform:none!important;font-size:2.4rem!important;letter-spacing:-.04em!important}
+.blk13 .sen,.blk13 .cap{font-family:Inter,"Atkinson Hyperlegible Next",sans-serif!important;font-weight:600!important;letter-spacing:-.025em!important;text-transform:none!important}
+.blk13 .sen{font-size:1.3rem!important;line-height:1.1}.blk13 .cap{font-size:1.45rem!important}
+.blk13.gold{min-height:120px;flex-wrap:wrap;align-content:flex-end}
+.blk13.gold .sen,.blk13.gold .cap{font-size:1.75rem!important;line-height:1.04;letter-spacing:-.035em!important}
+.call13{background:#111!important;color:#fff!important;border-radius:28px!important;width:auto!important;min-width:64px;padding:0 18px;height:52px!important}
+.call13.sm{height:48px!important}
+.blk13.gold .call13{background:#111!important;color:#fff!important}
+/* Home */
+.home13{padding-top:16px!important}
+.hh13{margin:0;font:600 2.15rem/1.02 Inter,sans-serif;letter-spacing:-.04em;color:#111}
+.appt13{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border-radius:28px;margin:0 -12px 6px;padding:12px 14px;min-height:64px}
+.appt13 .stretch{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:#111;text-decoration:none}
+.appt13 .stretch::after{content:"";position:absolute;inset:0}
+.dt13{flex:none;width:46px;height:50px;border-radius:14px;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1}
+.dt13 b{font-size:1.15rem}.dt13 small{font-size:.62rem;margin-top:2px;font-weight:500}
+.appt13 .bt{flex:1;min-width:0}.appt13 .bt b{display:block;font-weight:700;font-size:1rem;line-height:1.2}.appt13 .bt small{display:block;color:#5B5E66;font-size:.82rem;margin-top:2px}
+.pill13{flex:none;background:#111;color:#fff;border-radius:24px;padding:12px 18px;font-weight:700;font-size:.9rem}
+.homenext{display:block!important;padding:16px 18px 16px!important}
+.homenext .stretch{display:block;color:#111;text-decoration:none}
+.lab13{display:flex;align-items:center;gap:10px}.lab13 b{display:block;font-weight:700;font-size:.9rem}.lab13 small{display:block;font-size:.8rem;color:#3A3320!important;margin:0!important}
+.arr13{flex:none;width:36px;height:36px;border-radius:50%;background:#111;color:var(--gold);display:grid;place-items:center}.arr13 .i{width:20px;height:20px;stroke-width:2.4}
+.hl13{display:block;margin:30px 0 12px;font:600 2.05rem/1.02 Inter,sans-serif;letter-spacing:-.04em}
+.meta13{display:flex;flex-wrap:wrap;gap:14px;font-weight:700;font-size:.8rem;color:#3A3320}
+.grid13{display:grid;grid-template-columns:1fr 1fr;margin:0 -12px 6px;background:#fff;border-radius:28px;overflow:hidden}
+.gc13{display:block;padding:14px 18px 12px;color:#111;text-decoration:none;border-right:1px solid #EEEDEA;border-bottom:1px solid #EEEDEA;min-height:72px}
+.gc13:nth-child(2n){border-right:0}
+.gc13,.gc13 b{color:#111!important}.gc13 b{display:block;font:600 2.6rem/1 Inter,sans-serif;letter-spacing:-.05em}.gc13 small{font-weight:700;font-size:.85rem;color:#5B5E66}
+.gc13.wide{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:0;min-height:56px}.gc13.wide b{font-size:1.6rem}.gc13.wide .chev13{margin-left:auto}
+/* floating black tab bar */
+html[data-theme="blue"] nav.bottom{background:#111!important;border-radius:30px!important}
+html[data-theme="blue"] nav.bottom a{font-weight:700}
+html[data-theme="blue"] nav.bottom a[aria-current="page"]::before{display:none}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top no-print">
   <div class="wrap">
-    <a class="brand" href="#/home" aria-label="Onward home"><svg class="mark" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs></defs><rect width="100" height="100" fill="#5CBDF2"/><rect y="50" width="100" height="50" fill="#F1E4D4"/><g><g transform="translate(50 52) scale(.8) translate(-50 -52)"><circle cx="66" cy="18" r="9" fill="#13234A"/><polygon points="40,24 58,28 52,32" fill="#2556D4"/><polygon points="58,28 50,30 42,58 50,58" fill="#13234A"/><polygon points="44,54 72,54 72,60" fill="#2556D4"/><polygon points="56,56.57 72,54 76,56 70.3,61.4" fill="#2556D4"/><polygon points="68,56 76,56 80,84" fill="#2556D4"/><circle cx="42" cy="66" r="22" fill="none" stroke="#13234A" stroke-width="9"/><circle cx="42" cy="66" r="7" fill="#2556D4"/></g></g></svg><span class="word">Onward</span></a>
+    <a class="brand" href="#/home" aria-label="Onward home"><svg class="mark" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#F2EBDD"/><circle cx="66" cy="18" r="9" fill="#17171A"/><polygon points="40,24 58,28 52,32" fill="#E8B400"/><polygon points="58,28 50,30 42,58 50,58" fill="#17171A"/><polygon points="44,54 72,54 72,60" fill="#2C6FA8"/><polygon points="68,56 76,56 80,84" fill="#E8B400"/><circle cx="42" cy="66" r="22" fill="none" stroke="#17171A" stroke-width="9"/><circle cx="42" cy="66" r="7" fill="#2C6FA8"/></svg><span class="word">Onward</span></a>
     <span class="spacer"></span>
     <a class="iconbtn" id="meBtn" href="#/settings" aria-label="Me: my situation and settings" title="Me"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a>
     <button class="iconbtn" id="sizeBtn" aria-label="Make text bigger or smaller" title="Text size">Aa</button>
@@ -506,10 +641,10 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 <main id="main" class="wrap" tabindex="-1"></main>
 <nav class="bottom no-print" aria-label="Main">
   <ul>
-    <li><a href="#/plan/steps" data-nav="plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg>My plan</a></li>
-    <li><a href="#/doctors" data-nav="team"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8"/></svg>Care team</a></li>
-    <li><a href="#/care" data-nav="care"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Find care</a></li>
-    <li><a href="#/resources" data-nav="resources"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11.5"/></svg>Resources</a></li>
+    <li><a href="#/plan/steps" data-nav="plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.3 1.3L7 5.5M3.5 12l1.3 1.3L7 11M3.5 17.5l1.3 1.3L7 16.5"/></svg>Plan</a></li>
+    <li><a href="#/doctors" data-nav="team"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8"/></svg>Team</a></li>
+    <li><a href="#/care" data-nav="care"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Care</a></li>
+    <li><a href="#/resources" data-nav="resources"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11.5"/></svg>Library</a></li>
     <li><a href="#/faq" data-nav="faq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 16.6v.1"/></svg>Answers</a></li>
   </ul>
 </nav>
@@ -525,5 +660,6 @@ html[data-theme="dark"],html[data-theme="auto"]{--bm-a:#5CCBFF;--bm-b:#F4EEE2;--
 <script src="appts.js"></script>
 <script src="sync.js"></script>
 <script src="pages13.js"></script>
+<script src="logo-anim.js"></script>
 </body>
 </html>

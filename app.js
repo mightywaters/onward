@@ -25,6 +25,7 @@ S.team = [];
 function addToTeam(p) { const n = (p.name || '').trim(); if (!n) return false; if (S.doctors.some(d => (d.name || '').toLowerCase() === n.toLowerCase())) return false; S.doctors.push(Object.assign({ id: Math.random().toString(36).slice(2, 9) }, p, { name: n })); return true; }
 if (!S.prefs.v2) { if (S.prefs.theme === 'auto') S.prefs.theme = 'dark'; S.prefs.v2 = 1; }
 if (!S.prefs.v3) { S.prefs.theme = 'blue'; S.prefs.v3 = 1; } // the Blue look is the new default
+if (!S.prefs.v4) { S.prefs.theme = 'blue'; S.prefs.page = S.prefs.page || 'dark'; S.prefs.v4 = 1; } // Charcoal & Curb Gold (Dec 2026): one look, Charcoal or Light page
 const save = (quiet) => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!quiet && window.OnwardSync) OnwardSync.changed(); };
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -119,7 +120,9 @@ const icFor = e => ic(EMO[e] || 'dot');
 function applyPrefs() {
   const r = document.documentElement;
   r.dataset.size = S.prefs.size;
-  r.dataset.theme = S.prefs.theme;
+  r.dataset.theme = 'blue';
+  r.dataset.page = S.prefs.page === 'light' ? 'light' : 'dark';
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#232326');
   r.dataset.contrast = S.prefs.contrast;
   if (S.prefs.motion === 'reduce') r.dataset.motion = 'reduce'; else delete r.dataset.motion;
   if (window.OnwardScene) OnwardScene.set({ enabled: S.prefs.scene !== 'off' });
@@ -355,7 +358,7 @@ V.welcome = () => {
   main.innerHTML = `<section class="hero">
     
     <h1>A new road. You don't have to map it alone.</h1>
-    <p class="lede">For adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next, care near you, and your care team in one place.</p>
+    <p class="lede">For adults who are newly disabled wheelchair users. Answer a few short questions and get a personal plan of what to do next, care near you, and your care team in one place.</p>
     <div class="grow" aria-hidden="true"></div>
     <div class="ctas">
     <a class="btn block" href="#/setup/1">Build my plan</a>
@@ -529,7 +532,7 @@ V.resCat = async (catId) => {
 
 /* ----- Medicines ----- */
 V.meds = () => {
-  main.innerHTML = back('#/resources', 'Resources') + `<h1>Look up a medicine</h1>
+  main.innerHTML = back('#/resources', 'Library') + `<h1>Look up a medicine</h1>
     <p class="muted">Type the name on your bottle. You'll get a plain-language guide from MedlinePlus (National Library of Medicine).</p>
     <label class="field" for="medIn">Medicine name</label>
     <div class="inputrow"><input id="medIn" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">${micButton('medIn', false)}</div>
@@ -831,8 +834,7 @@ V.settings = () => {
       <div class="list"><a class="btn secondary block" href="#/setup/1">Change where I am</a><a class="btn secondary block" href="#/setup/2">Change disability</a><a class="btn secondary block" href="#/setup/3">Change age or veteran status</a><a class="btn secondary block" href="#/setup/4">Change zip code</a></div></section>
     <section class="card"><h2>Easier to use</h2>
       <p><b>Text size</b></p>${seg('size', [['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
-      <p style="margin-top:14px"><b>Colors</b></p>${seg('theme', [['blue', 'Blue'], ['dark', 'Night'], ['light', 'Day'], ['auto', 'Match my phone']])}
-      <p style="margin-top:14px"><b>Moving background</b></p>${seg('scene', [['on', 'On'], ['off', 'Off']])}
+      <p style="margin-top:14px"><b>Page color</b></p>${seg('page', [['dark', 'Charcoal'], ['light', 'Light']])}
       <p style="margin-top:14px"><b>Contrast</b></p>${seg('contrast', [['normal', 'Normal'], ['high', 'High contrast']])}
       <p style="margin-top:14px"><b>Motion</b></p>${seg('motion', [['auto', 'Match my phone'], ['reduce', 'Reduce motion']])}
       <p class="muted" style="margin-top:14px">Tip: your phone's Voice Control, Switch Control (iPhone) or Voice Access (Android) work throughout this app. The microphone buttons let you speak instead of type where your browser allows it.</p></section>
@@ -875,7 +877,7 @@ function markNav(view) {
   const map = { home: 'plan', settings: '', privacy: '', family: '', care: 'care', careCat: 'care', resources: 'resources', meds: 'resources', plan: 'plan', print: 'plan', faq: 'faq', board: 'faq', post: 'faq', newpost: 'faq', map: 'home', timeline: 'plan', appts: 'plan', appt: 'plan', doctors: 'team', doctor: 'team', step: 'plan', urgent: '' };
   const me = document.getElementById('meBtn'); if (me) { if (view === 'settings' || view === 'setup') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === map[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const titles = { care: 'Find care', resources: 'Resources', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', faq: 'Questions & answers', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'Care team', doctor: 'Care team', step: 'My plan' };
+  const titles = { care: 'Find care', resources: 'Library', plan: 'My plan', settings: 'Me', meds: 'Medicine lookup', urgent: 'Urgent help', faq: 'Questions & answers', map: 'Everything is connected', timeline: 'My timeline', appts: 'Appointments', appt: 'Appointment notes', doctors: 'Care team', doctor: 'Care team', step: 'My plan' };
   document.title = (titles[view] ? titles[view] + ' — ' : '') + 'Onward';
 }
 window.addEventListener('hashchange', () => { route(); main.focus({ preventScroll: true }); });

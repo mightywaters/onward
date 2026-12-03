@@ -15,18 +15,23 @@ const main = document.getElementById('main');
 /* ---------- building blocks ---------- */
 const TONES = { deep: 0, sky: 1, sand: 2, navy: 3, pale: 4 };
 const pair = i => PAIRS[((i % PAIRS.length) + PAIRS.length) % PAIRS.length];
-const pstyle = i => { const [b, t] = pair(typeof i === 'string' ? TONES[i] : i); return `background:${b};color:${t}`; };
-const isCap = t => { t = String(t || '').trim(); return !!t && t.split(/\s+/).length <= 3 && t.length <= 24 && !/[?.!,:]$/.test(t); };
+/* Charcoal & Curb Gold: every card is white; ONE card per screen is Curb Gold: the next step or the selected answer ('deep' or the first in a list). */
+const GOLD = '#FFE674', INK = '#17171A';
+const isGold = i => i === 'deep' || i === 0;
+const pstyle = i => isGold(i) ? `background:${GOLD};color:${INK}` : `background:#FFFFFF;color:${INK}`;
+/* capitals only for the five plan words; everything else is sentence case */
+const isCap = t => ['Now', 'Soon', 'Later', 'Waiting', 'Done'].includes(String(t || '').trim());
 const tcls = t => isCap(t) ? 'cap' : 'sen';
 /* page title block */
 function top13({ title, sub = '', back = null, tone = 'deep', h = 'h1' }) {
-  return `<header class="top13" style="${pstyle(tone)}">${back ? `<a class="bk13" href="${back[0]}">${ic('back')}${esc(back[1])}</a>` : ''}<${h} class="${tcls(title)}">${esc(title)}</${h}>${sub ? `<p class="sub13">${sub}</p>` : ''}</header>`;
+  title = String(title || ''); if (title && !/[.?!:)]$/.test(title) && title.split(/\s+/).length <= 5) title += '.';
+  return `<header class="top13">${back ? `<a class="bk13" href="${back[0]}">${ic('back')}${esc(back[1])}</a>` : ''}<${h} class="${tcls(title)}">${esc(title)}</${h}>${sub ? `<p class="sub13">${sub}</p>` : ''}</header>`;
 }
 /* a color block. href or id (button). right: extra control (e.g. a Call button) */
 function blk({ href = '', id = '', title, sub = '', i = 0, size = '', right = '', ext = false, pressed = null, data = '' }) {
   const inner = `<span class="bt"><span class="${tcls(title)}">${esc(title)}</span>${sub ? `<small>${sub}</small>` : ''}</span>`;
   const chev = `<span class="chev13" aria-hidden="true">${ic(ext ? 'ext' : 'chev')}</span>`;
-  const cls = `blk13 ${size}${pressed ? ' on' : ''}`;
+  const cls = `blk13 ${size}${pressed ? ' on' : ''}${isGold(i) ? ' gold' : ''}`;
   const pr = pressed === null ? '' : ` aria-pressed="${pressed}"`;
   if (right) return `<div class="${cls}" style="${pstyle(i)}">${href ? `<a class="stretch" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<button class="stretch" ${id ? `id="${id}"` : ''} ${data}${pr}>${inner}</button>`}${right}</div>`;
   if (href) return `<a class="${cls}" style="${pstyle(i)}" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${inner}${chev}</a>`;
@@ -51,12 +56,12 @@ A.ui13 = { top13, blk, row, rows, pstyle, isCap };
 /* ---------- Welcome (page 1) ---------- */
 V.welcome = () => {
   main.innerHTML = `<section class="hero13">
-    <div class="hero13-top" style="${pstyle('deep')}">
-      <h1><span class="cap">A new road.</span><span class="h13s">You don't have to map it alone.</span></h1>
-      <p class="h13p">For adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next, care near you, and your care team in one place.</p>
+    <div class="hero13-top"><i class="band13" aria-hidden="true"></i>
+      <h1><span class="h13a">A new road.</span><span class="h13s">You don't have to map it alone.</span></h1>
+      <p class="h13p">For adults who are newly disabled wheelchair users. Answer a few short questions and get a personal plan of what to do next, care near you, and your care team in one place.</p>
     </div>
-    ${blk({ href: '#/setup/1', title: 'Build my plan', i: 'sky', size: 'xl' })}
-    ${blk({ id: 'skipAll', title: "I've used Onward before", i: 'sand', size: 'xl', sub: 'Go straight to the app. No account needed.' })}
+    ${blk({ href: '#/setup/1', title: 'Build my plan', sub: 'Five short questions', i: 'deep', size: 'xl' })}
+    ${blk({ id: 'skipAll', title: "I've used Onward before", i: 'sand', size: 'xl', sub: 'Go straight to the app' })}
   </section>`;
   $('#skipAll').onclick = () => { S.onboarded = true; save(); location.hash = '#/plan'; };
 };
@@ -65,7 +70,7 @@ V.welcome = () => {
 const SET_SHORT = { hospital: ['Hospital', 'Still admitted after the injury or diagnosis'], acute: ['Acute rehab', 'Intensive inpatient rehab'], subacute: ['Subacute rehab', 'Rehab in a skilled nursing facility'], nursing: ['Nursing home', 'Living in a nursing facility'], home: ['Home', 'At my own home'], family: ['With family', "At a relative's or friend's home"] };
 V.setup = (step) => {
   step = +step || 1;
-  const total = 4, p = S.profile, nextHref = step < total ? '#/setup/' + (step + 1) : '#/done';
+  const total = 5, p = S.profile, nextHref = step < total ? '#/setup/' + (step + 1) : '#/done';
   const backTo = step > 1 ? ['#/setup/' + (step - 1), `Question ${step} of ${total}`] : [S.onboarded ? '#/settings' : '#/welcome', `Question 1 of ${total}`];
   let head = '', body = '';
   if (step === 1) {
@@ -78,6 +83,11 @@ V.setup = (step) => {
     head = top13({ title: 'A little about you', sub: 'Some programs depend on age or veteran status.', back: backTo, tone: 'navy' });
     body = `<h2 class="sec13">Age</h2><div role="group" aria-label="Age">${[['adult', '18 to 64', ''], ['kid', 'Under 18', 'I am a parent or guardian'], ['senior', '65 or older', '']].map(a => blk({ title: a[1], sub: a[2], i: p.age === a[0] ? 'deep' : 'pale', pressed: p.age === a[0], data: `data-age="${a[0]}"` })).join('')}</div>
       <h2 class="sec13">Are you a military veteran?</h2><div role="group" aria-label="Veteran">${blk({ title: 'Yes', i: p.vet ? 'deep' : 'pale', pressed: !!p.vet, data: 'data-vet="1"' })}${blk({ title: 'No', i: !p.vet ? 'deep' : 'pale', pressed: !p.vet, data: 'data-vet="0"' })}</div>`;
+  } else if (step === 5) {
+    head = top13({ title: 'What should we call you?', sub: 'Optional. Used only on this phone, in your greeting.', back: backTo, tone: 'navy' });
+    body = `<div class="form13"><label class="field" for="nameIn">First name or nickname</label>
+      <div class="inputrow"><input id="nameIn" type="text" autocomplete="given-name" maxlength="30" value="${esc(p.name || '')}">${micButton('nameIn', false)}</div>
+      <p class="muted">Leave it blank to see just "Good morning."</p></div>`;
   } else {
     head = top13({ title: 'What is your zip code?', sub: 'Used only on this phone to find care near you.', back: backTo, tone: 'navy' });
     body = `<div class="form13"><label class="field" for="zipIn">Zip code</label>
@@ -85,7 +95,7 @@ V.setup = (step) => {
       <p id="zipMsg" class="muted" aria-live="polite"></p><p class="muted">Use the zip where you'll live after discharge, or where you are now.</p></div>`;
   }
   main.innerHTML = head + `<div class="prog13" aria-hidden="true"><i style="width:${step / total * 100}%"></i></div>` + body +
-    blk({ href: nextHref, title: step < total ? 'Next' : 'Finish', i: 'navy', size: 'xl' }) +
+    blk({ href: nextHref, title: step < total ? 'Next' : 'Finish', i: (step === 2 || step >= 4) ? 'deep' : 'navy', size: 'xl' }) +
     `<p class="skip13"><a href="${nextHref}">Skip this question</a></p>`;
   main.querySelectorAll('[data-setting]').forEach(b => b.onclick = () => { p.setting = b.dataset.setting; save(); location.hash = '#/setup/2'; });
   main.querySelectorAll('[data-dis]').forEach(b => b.onclick = () => {
@@ -95,6 +105,7 @@ V.setup = (step) => {
   });
   main.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { p.age = b.dataset.age; save(); V.setup(3); });
   main.querySelectorAll('[data-vet]').forEach(b => b.onclick = () => { p.vet = b.dataset.vet === '1'; save(); V.setup(3); });
+  const ni = $('#nameIn'); if (ni) { ni.addEventListener('input', () => { p.name = ni.value.trim().slice(0, 30); save(); }); wireMics(main); }
   const zi = $('#zipIn');
   if (zi) {
     const check = async () => {
@@ -109,7 +120,7 @@ V.done = () => { S.onboarded = true; save(); location.hash = '#/plan'; };
 
 /* ---------- My plan (pages 3, 4, 5) ---------- */
 const BUCKETS = [['now', 'Now'], ['soon', 'Soon'], ['later', 'Later'], ['waiting', 'Waiting'], ['done', 'Done']];
-const BTONE = { now: 'deep', soon: 'sky', later: 'sand', waiting: 'navy', done: 'pale' };
+const BTONE = { now: 'deep', soon: 'sky', later: 'sand', waiting: 'navy', done: 'pale' }; /* only Now is gold */
 const bucketOf = s => s.done ? 'done' : ((S.stepInfo[s.id] || {}).status === 'waiting' ? 'waiting' : s.p);
 const inWeek = d => { if (!d) return false; const t = new Date(d + 'T12:00:00') - Date.now(); return t < 7 * 864e5; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -118,7 +129,32 @@ function stepSub(s) {
   const i = S.stepInfo[s.id] || {};
   return esc([grpOf(s) === 'med' ? 'Medical' : 'Life', i.status === 'doing' ? 'working on it' : '', i.due && (s.done ? '' : 'due ') + fmtD(i.due), i.who && i.who + ' helping', s.done && 'done'].filter(Boolean).join(' · '));
 }
+/* Home (option A): greeting, next appointment, the gold next step, big counts */
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+function nextAppt() { const t = new Date().toISOString().slice(0, 10); return (S.appts || []).filter(a => a.date && a.date >= t).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')))[0]; }
+function homeA() {
+  const all = A.ordered(mySteps()), cnt = k => all.filter(s => bucketOf(s) === k).length;
+  const nowL = all.filter(s => bucketOf(s) === 'now'), due = nowL.filter(s => inWeek((S.stepInfo[s.id] || {}).due)).length;
+  const nx = nowL[0] || all.find(s => !s.done), ap = nextAppt(), nm = (S.profile.name || '').trim();
+  const I = nx ? (S.stepInfo[nx.id] || {}) : {};
+  const meta = nx ? [grpOf(nx) === 'med' ? 'Medical' : 'Life', I.due && 'Due ' + fmtD(I.due), I.who && I.who + ' helping'].filter(Boolean) : [];
+  const d = ap ? new Date(ap.date + 'T12:00:00') : null;
+  main.innerHTML = `<h1 class="sr">My plan</h1><header class="top13 home13"><div class="greet"><p class="hh13">${esc(greet())}${nm ? ',<br>' + esc(nm) + '.' : '.'}</p></div><p class="sub13">${esc(plural(cnt('now'), 'step') + ' now' + (due ? ` · ${due} due this week` : ''))}</p></header>` +
+    (ap ? `<div class="appt13"><a class="stretch" href="#/appt/${esc(ap.id)}"><span class="dt13"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString(undefined, { month: 'short' }))}.</small></span><span class="bt"><b>${esc(ap.reason || (ap.dr ? 'Visit with ' + ap.dr : 'Appointment'))}.</b><small>${esc([ap.dr && ap.reason ? ap.dr : '', ap.facility, ap.time].filter(Boolean).join(' · ') || 'Tap to add details')}</small></span></a><span class="pill13" aria-hidden="true">Open</span></div>` : '') +
+    (nx ? `<div class="blk13 gold next13 homenext"><a class="stretch" href="#/step/${encodeURIComponent(nx.id)}"><span class="lab13"><span class="arr13" aria-hidden="true">${ic('chev')}</span><span><b>${esc(PRI[bucketOf(nx)] || 'Now')}</b><small>Your next step</small></span></span><span class="hl13">${esc(nx.t.replace(/[.]$/, ''))}.</span><span class="meta13">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</span></a></div>`
+      : blk({ href: '#/plan/done', title: 'Done', sub: 'Every step is finished', i: 'deep' })) +
+    `<div class="grid13">${[['now', 'Now'], ['soon', 'Soon'], ['later', 'Later'], ['waiting', 'Waiting']].map(([k, t]) => `<a class="gc13" href="#/plan/${k}"><b>${cnt(k)}</b><small>${t}</small></a>`).join('')}<a class="gc13 wide" href="#/plan/done"><b>${cnt('done')}</b><small>Done</small><span class="chev13" aria-hidden="true">${ic('chev')}</span></a></div>` +
+    `<h2 class="sec13">Also in my plan</h2>` + rows([
+      row({ href: '#/appts', title: 'Appointments', sub: 'Visits, notes and follow-ups', lead: `<span class="lead13">${ic('doc')}</span>` }),
+      row({ href: '#/plan/qs', title: 'My questions', sub: plural(S.questions.filter(q => !q.done).length, 'question') + ' to ask', lead: `<span class="lead13">${ic('chat')}</span>` }),
+      row({ href: '#/timeline', title: 'Timeline', sub: 'All steps in order, with dates', lead: `<span class="lead13">${ic('list')}</span>` }),
+      row({ href: '#/plan/all', title: 'Add or hide steps', sub: 'Your own steps, and steps that are not for you', lead: `<span class="lead13">${ic('plus')}</span>` }),
+      `<div class="row13"><span class="lead13">${ic('print')}</span><div class="rt"><a class="stretch" href="#/print"><b>Print or save as PDF</b></a></div><button class="btn small secondary over" id="sharePlan">${ic('share')}Share</button></div>`].join(''));
+  $('#sharePlan').onclick = sharePlan;
+}
 V.plan = (tab) => {
+  if (!tab || tab === 'steps') return homeA();
+  if (tab === 'all') tab = undefined;
   if (tab === 'appts') { location.replace('#/appts'); return; }
   if (BUCKETS.some(b => b[0] === tab)) return planBucket(tab);
   if (tab === 'qs' || tab === 'equip' || tab === 'meds') return planOld(tab);
@@ -159,11 +195,13 @@ function planBucket(k) {
     ? `<div class="row13 step13" data-step="${esc(s.id)}"><div class="rt"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></div>
         <button class="mv13" data-mv="-1" ${n === 0 ? 'disabled' : ''} aria-label="Move up: ${esc(s.t)}">${ic('chev', 'up')}</button><button class="mv13" data-mv="1" ${n === L.length - 1 ? 'disabled' : ''} aria-label="Move down: ${esc(s.t)}">${ic('chev', 'down')}</button></div>`
     : `<div class="row13 step13" data-step="${esc(s.id)}"><button class="ck13 over" role="checkbox" aria-checked="${s.done}" aria-label="Done: ${esc(s.t)}"><span class="box13" aria-hidden="true">${s.done ? ic('check') : ''}</span></button><div class="rt"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></a></div><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`;
-  main.innerHTML = top13({ title: name, sub: bucketSub(L), back: ['#/plan', 'My plan'], tone: BTONE[k] }) +
+  main.innerHTML = top13({ title: name, sub: bucketSub(L), back: ['#/plan', 'Plan'], tone: BTONE[k] }) +
     (L.length > 1 ? `<div class="bar13"><button class="btn small ${reorder ? '' : 'secondary'}" id="reBtn" aria-pressed="${reorder}">${reorder ? ic('check') + 'Done changing order' : ic('list') + 'Change order'}</button></div>` : '') +
-    (L.length ? rows(L.map(rowHTML).join(''), name + ' steps')
+    (!reorder && k !== 'done' && L.some(s => !s.done) ? (() => { const s = L.find(x => !x.done); return `<div class="blk13 gold next13" data-step="${esc(s.id)}"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><span class="bt"><small class="k13">Next step</small><span class="sen">${esc(s.t)}</span><small>${stepSub(s)}</small></span></a><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`; })() : '') +
+    (k === 'done' ? '<i class="band13 bandline" aria-hidden="true"></i>' : '') +
+    (L.length ? rows((reorder || k === 'done' ? L : L.filter(x => x !== L.find(y => !y.done))).map(rowHTML).join(''), name + ' steps')
       : `<div class="empty13"><p>${k === 'done' ? 'Nothing finished yet. Tap the box next to a step when it is done.' : k === 'waiting' ? 'Nothing waiting. When you are waiting to hear back on a step, set its status to Waiting.' : 'No steps here right now.'}</p></div>`) +
-    (reorder ? '' : nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all steps', i: 'deep', size: 'xl' }));
+    (reorder ? '' : nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all steps', i: 'navy', size: 'xl' }));
   const rb = $('#reBtn'); if (rb) rb.onclick = () => { reorder = !reorder; planBucket(k); if (!reorder) toast('Order saved'); };
   main.querySelectorAll('[data-step]').forEach(el => {
     const id = el.dataset.step;
@@ -178,7 +216,7 @@ function planBucket(k) {
 }
 function planOld(tab) {
   const t = { qs: ['My questions', 'Write questions down as you think of them, then bring this list to your next appointment.'], equip: ['Equipment', ''], meds: ['Medicines', ''] }[tab];
-  main.innerHTML = top13({ title: t[0], back: ['#/plan', 'My plan'], tone: 'deep' }) + '<div id="planBody"></div>';
+  main.innerHTML = top13({ title: t[0], back: ['#/plan', 'Plan'], tone: 'deep' }) + '<div id="planBody"></div>';
   ({ qs: planQs, equip: planEquip, meds: planMeds })[tab]();
 }
 /* step detail (page 5) */
@@ -220,17 +258,17 @@ const oldDoctors = V.doctors;
 V.doctors = (sub) => {
   if (oldDoctors) { const keep = main.innerHTML; oldDoctors(); main.innerHTML = keep; } // keeps doctor list in step with appointments
   const D = docs().filter(d => d.name).slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
-  const block = (d, i) => blk({ href: '#/doctor/' + d.id, title: d.name, sub: esc([d.spec, nextVisit(d)].filter(Boolean).join(' · ') || 'Tap to add details'), i, right: callBtn(d.phone, d.name) });
+  const block = (d, i) => blk({ href: '#/doctor/' + d.id, title: d.name, sub: esc([d.spec, nextVisit(d)].filter(Boolean).join(' · ') || 'Tap to add details'), i: i + 1, right: callBtn(d.phone, d.name) });
   if (sub === 'all') {
     main.innerHTML = top13({ title: 'Everyone', sub: esc(plural(D.length, 'person') .replace('persons', 'people') + ', A to Z'), back: ['#/doctors', 'Care team'], tone: 'navy' }) +
       letterRows(D, d => norm(d.name), d => row({ href: '#/doctor/' + d.id, title: d.name, sub: esc(d.spec || ''), right: callBtn(d.phone, d.name) }));
     return;
   }
   const many = D.length > 6;
-  main.innerHTML = top13({ title: 'Care team', sub: esc(D.length === 1 ? '1 person' : D.length + ' people'), tone: 'navy' }) +
+  main.innerHTML = top13({ title: 'Your team', sub: esc(D.length === 1 ? '1 person' : D.length + ' people'), tone: 'navy' }) +
     (D.length ? (many ? D.slice(0, 5) : D).map(block).join('') : `<div class="empty13"><p>No one yet. Add a person, save someone from Find care, or type a doctor's name in an appointment and they appear here.</p></div>`) +
     (many ? blk({ href: '#/doctors/all', title: `See all ${D.length}`, sub: 'Everyone, A to Z', i: 'navy' }) : '') +
-    blk({ id: 'newDoc', title: 'Add a person', sub: 'Doctor, therapist, case manager or supplier', i: 'pale' }) +
+    blk({ id: 'newDoc', title: 'Add a person', sub: 'Doctor, therapist, case manager or supplier', i: 'deep' }) +
     rows(row({ href: '#/appts', title: 'All appointments', sub: 'Visits, notes and follow-ups', lead: `<span class="lead13">${ic('doc')}</span>` }));
   $('#newDoc').onclick = () => { const d = { id: uid(), name: '' }; docs().push(d); save(); location.hash = '#/doctor/' + d.id; };
 };
@@ -271,7 +309,7 @@ V.care = async (id) => {
   }
   const fit = CARE.filter(careFits), top = fit.slice(0, 5);
   main.innerHTML = top13({ title: 'Find care', sub: '<span id="carePlace">&nbsp;</span>', tone: 'navy' }) + zipRow() +
-    top.map((c, i) => blk({ href: '#/care/' + c.id, title: c.title, sub: esc(shortD(c)), i })).join('') +
+    top.map((c, i) => blk({ href: '#/care/' + c.id, title: c.title, sub: esc((i === 0 ? 'Best match for you · ' : '') + shortD(c)), i })).join('') +
     blk({ href: '#/care/all', title: `See all ${CARE.length}`, sub: 'Every kind of care, A to Z', i: 'navy' }) +
     `<p class="foot">Listings come from the national NPI provider registry (CMS, via the National Library of Medicine). Registry details can be out of date, so call before you go. For quality ratings, use <a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noopener">Medicare Care Compare</a>.</p>`;
   const setPlace = async () => { const el = $('#carePlace'); if (el) el.innerHTML = await placeLine(S.profile.zip); };
@@ -327,13 +365,13 @@ V.resources = (cat) => {
   const cats = visibleCats();
   if (cat === 'all') {
     const L = cats.slice().sort(byName('title'));
-    main.innerHTML = top13({ title: 'All topics', sub: esc(`${L.length} topics, A to Z`), back: ['#/resources', 'Resources'], tone: 'deep' }) +
+    main.innerHTML = top13({ title: 'All topics', sub: esc(`${L.length} topics, A to Z`), back: ['#/resources', 'Library'], tone: 'deep' }) +
       letterRows(L, c => c.title, c => row({ href: '#/resources/' + c.cat, title: c.title, sub: esc(plural(cnt(c), 'resource')) })) + rows(showAllRow());
     wireAllToggle(() => V.resources('all')); return;
   }
   const core = CORE.map(k => cats.find(c => c.cat === k)).filter(Boolean), top = core.slice(0, 5);
   const fitFor = S.showAll ? 'Showing everything' : S.profile.dis.length ? 'Picked for ' + S.profile.dis.map(disLabel).join(', ').toLowerCase() : 'Picked for you';
-  main.innerHTML = top13({ title: 'Resources', sub: esc(fitFor), tone: 'navy' }) +
+  main.innerHTML = top13({ title: 'Library', sub: esc(fitFor), tone: 'navy' }) +
     top.map((c, i) => blk({ href: '#/resources/' + c.cat, title: c.title, sub: esc(plural(cnt(c), 'resource')), i })).join('') +
     blk({ href: '#/resources/all', title: `See all ${cats.length}`, sub: 'Every topic, A to Z', i: 'navy' }) +
     rows(row({ href: '#/meds', title: 'Look up a medicine', sub: 'Plain-language guides from MedlinePlus', lead: `<span class="lead13">${ic('book')}</span>` }) + showAllRow());
@@ -344,7 +382,7 @@ V.resCat = async (catId) => {
   const z = S.profile.zip ? await lookupZip(S.profile.zip).catch(() => null) : null;
   const place = z ? `${z[2]} ${z[3]}` : '';
   const items = c.items.filter(relItem).slice().sort(byName('t'));
-  main.innerHTML = top13({ title: c.title, sub: esc(plural(items.length, 'resource')), back: ['#/resources', 'Resources'], tone: 'deep' }) +
+  main.innerHTML = top13({ title: c.title, sub: esc(plural(items.length, 'resource')), back: ['#/resources', 'Library'], tone: 'deep' }) +
     (c.local && !place ? note('Add your zip code under Me to search near you.') : '') +
     (items.length ? rows(items.map(it => {
       const href = it.u || searchHref(it.q + (place ? ' ' + place : '')), ext = !href.startsWith('#');
@@ -368,7 +406,7 @@ V.faq = (a, b) => {
     const k = keyOf(x.topic), L = inTopic(k), n = L[(L.indexOf(x) + 1) % L.length];
     main.innerHTML = top13({ title: x.q, back: ['#/faq/t/' + k, x.topic], tone: 'sky' }) +
       `<div class="ans13"><p>${esc(x.a)}</p><p class="small">General information, not medical, legal or financial advice. Ask your own care team about your situation.</p></div>` +
-      blk({ id: 'saveQ', title: 'Save to my questions', sub: 'To ask your care team at your next visit', i: 'sand' }) +
+      blk({ id: 'saveQ', title: 'Save to my questions', sub: 'To ask your care team at your next visit', i: 'deep' }) +
       (n && n !== x ? blk({ href: '#/faq/q/' + n.id, title: 'Next: ' + n.q, i: 'pale' }) : '');
     $('#saveQ').onclick = () => { if (!S.questions.some(y => y.q === x.q)) { S.questions.push({ id: uid(), q: x.q, a: '', done: false }); save(); } toast('Saved to My plan, My questions'); };
     return;

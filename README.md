@@ -1,6 +1,6 @@
 # Onward
 
-Version 1 of a mobile web app for adults who are newly disabled wheelchair users. Answer four questions and get a personal checklist of what to do next.
+Version 1 of a mobile web app for adults who are newly disabled wheelchair users. Answer five short questions (the last, your name for the greeting, is optional) and get a personal plan of what to do next.
 
 ## What's in version 1
 - **My plan:** steps for your situation, sorted into five big blocks: Now, Soon, Later, Waiting and Done. Tap a block to see its steps as rows; tap a step for its page with status, dates, who's helping, contacts, phone, reference numbers and notes. Also: Appointments, My questions, and a Timeline of the same steps.
@@ -44,5 +44,9 @@ Supabase's built-in email service only sends a few emails per hour. Before launc
 Storing health details on a server brings Onward under the FTC Health Breach Notification Rule. The Privacy screen in the app is a draft; have a lawyer who knows health apps review it before public launch, and don't add analytics or ad tools that receive health details.
 
 
-## Look (the "#13" format)
-Full-width color blocks for main choices in five color pairs (deep blue + sand, sky + navy, sand + deep blue, navy + sky, pale blue + navy). Long lists show the top 5 as blocks plus a See all block; full lists are white rows. Condensed capitals (Anton) only for titles of three words or fewer. The screens are in `pages13.js`.
+## Look: Charcoal and Curb Gold (Dec 2026)
+White cards on a Charcoal page (#232326). ONE Curb Gold card (#FFE674) per screen marks the next step or the selected answer; every other card is white. Gold is never used as text or a thin line on white. Other colors have one job each: Done Green #23784C (checkmarks), Link Blue #2C6FA8 (links), Alert Red #B8323B (warnings). Text is Ink #17171A on cards; Slate #5B5E66 for quiet text.
+Type: Atkinson Hyperlegible Next (Braille Institute), bundled as ahn-400.woff2 and ahn-700.woff2 so it works offline. Sentence case; capitals only for NOW, SOON, LATER, WAITING, DONE. Controls are at least 56 points.
+The Disability Pride Flag band appears only on the icon, the welcome screen and the Done page. Me > Page color switches between Charcoal and Light (Mist #F3F1EC page). The screens are in pages13.js; the colors are in the last CSS block of index.html.
+
+App icon: the 55.3 geometric rider at full size on sand (#F2EBDD): ink-black rider and wheel, gold (#E8B400) seat back and footrest, link-blue (#2C6FA8) seat and hub.
