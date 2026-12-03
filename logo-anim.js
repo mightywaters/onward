@@ -1,4 +1,4 @@
-/* Onward header logo: the person pushes the chair three times when a page opens, then rests.
+/* Onward header logo: the person pushes the chair three times when a page opens, then returns to the still logo.
    Short bursts keep motion under 5 seconds (WCAG 2.2.2). Reduced-motion users see the still logo. */
 (function(){
 const SAND='#F2EBDD',INK='#17171A',GOLD='#E8B400',BLUE='#2C6FA8';
@@ -57,16 +57,17 @@ function draw(svg,t,wa){
 const mark=document.querySelector('.brand .mark');
 if(!mark||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const PUSHES=3;let start=null,raf=0;
-function rest(){draw(mark,0,wheelAngle);}
+const STILL=mark.innerHTML;              // the original, non-animated logo
+function rest(){mark.innerHTML=STILL;}
 function frame(now){
   const s=now/1000;if(start===null){start=s;last=null;}
   const el=s-start;
-  if(el>=PUSHES*PERIOD){rest();raf=0;return;}   // stop exactly at the start of a push, matching the rest pose
+  if(el>=PUSHES*PERIOD){rest();raf=0;return;}   // when the pushes end, show the still logo again
   const t=(el/PERIOD)%1;
   if(last!==null){wheelAngle+=(s-last)*(pose(t).onRim?230:120);}
   last=s;draw(mark,t,wheelAngle);raf=requestAnimationFrame(frame);
 }
 function play(){if(raf)return;start=null;raf=requestAnimationFrame(frame);}
-rest();play();
+play();
 addEventListener('hashchange',play);
 })();

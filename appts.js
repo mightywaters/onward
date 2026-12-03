@@ -72,11 +72,11 @@ V.appts = () => {
   const open = L.flatMap(a => (a.steps || []).filter(s => s.status !== 'done').map(s => Object.assign({ appt: a }, s)));
   const card = a => `<a class="card appt-row" href="#/appt/${a.id}"><div class="appt-date"><b>${a.date ? new Date(a.date + 'T12:00:00').getDate() : '—'}</b><span>${a.date ? new Date(a.date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short' }) : ''}</span></div>
     <div class="appt-main"><h3>${esc(a.dr || 'Doctor not entered')}</h3><p class="muted">${esc([a.spec, a.facility].filter(Boolean).join(', ') || 'Tap to add details')}</p>
-    ${(a.steps || []).length ? `<p class="appt-steps">${(a.steps || []).filter(s => s.status !== 'done').length} open next step${(a.steps || []).filter(s => s.status !== 'done').length === 1 ? '' : 's'}</p>` : ''}</div><span class="chev">${ic('chev')}</span></a>`;
+    ${(a.steps || []).length ? `<p class="appt-steps">${(a.steps || []).filter(s => s.status !== 'done').length} open to-do${(a.steps || []).filter(s => s.status !== 'done').length === 1 ? '' : 's'}</p>` : ''}</div><span class="chev">${ic('chev')}</span></a>`;
   main.innerHTML = `<div class="page-h"><h1>Appointments</h1><p class="muted">Notes for every visit: who you saw, what they said, and what happens next.</p></div>
     <button class="btn block" id="newAppt">${ic('plus')}New appointment</button>
     <a class="btn block secondary" style="margin-top:10px" href="#/doctors">${ic('people')}Care team</a>
-    ${open.length ? `<h2 style="margin-top:24px">Open next steps</h2><div class="stack">${open.slice(0, 6).map(s => `<a class="appt-open" href="#/appt/${s.appt.id}"><span class="kind">${esc(STEP_TYPES[s.type] || 'Step')}</span><span class="appt-open-t">${esc(s.what || 'Untitled')}</span><span class="muted">${s.due ? 'by ' + fmtDate(s.due) : esc(s.appt.dr || '')}</span></a>`).join('')}</div>` : ''}
+    ${open.length ? `<h2 style="margin-top:24px">Open to-dos</h2><div class="stack">${open.slice(0, 6).map(s => `<a class="appt-open" href="#/appt/${s.appt.id}"><span class="kind">${esc(STEP_TYPES[s.type] || 'To-do')}</span><span class="appt-open-t">${esc(s.what || 'Untitled')}</span><span class="muted">${s.due ? 'by ' + fmtDate(s.due) : esc(s.appt.dr || '')}</span></a>`).join('')}</div>` : ''}
     ${up.length ? `<h2 style="margin-top:24px">Upcoming</h2><div class="list">${up.map(card).join('')}</div>` : ''}
     <h2 style="margin-top:24px">${up.length ? 'Past' : 'Your visits'}</h2>
     <div class="list">${past.map(card).join('') || '<p class="muted">No appointments yet. Add one before your next visit so you can take notes during it.</p>'}</div>`;
@@ -124,10 +124,10 @@ V.appt = (id) => {
       ${f('who', 'Who came with me')}
     </section>
 
-    <section class="card"><h2>Next steps</h2>
-      <p class="muted">Each recommendation gets its own step. Set how long to give it before checking whether it's working.</p>
+    <section class="card"><h2>To-dos</h2>
+      <p class="muted">Each recommendation gets its own to-do. Set how long to give it before checking whether it's working.</p>
       <div id="apSteps">${stepsHTML(a)}</div>
-      <p class="muted" style="margin-top:12px">Add a step:</p>
+      <p class="muted" style="margin-top:12px">Add a to-do:</p>
       <div class="chips">${Object.entries(STEP_TYPES).map(([k, l]) => `<button class="chip" data-addstep="${k}">${ic('plus')}${esc(l)}</button>`).join('')}</div>
     </section>
 
@@ -157,7 +157,7 @@ function stepsHTML(a) {
       ${check ? `<p class="muted" style="font-size:.9rem;margin:8px 0 0">Check whether it's working on <b>${fmtDate(check)}</b>. If not, call the office.</p>` : ''}
       <div class="seg" style="margin-top:10px">${STATUS.map(([k, l]) => `<button class="chip" data-st="${k}" aria-pressed="${(s.status || 'todo') === k}">${l}</button>`).join('')}<button class="chip" data-sdel style="margin-left:auto">Remove</button></div>
     </div>`;
-  }).join('') || '<p class="muted">No next steps yet.</p>';
+  }).join('') || '<p class="muted">No to-dos yet.</p>';
 }
 function wire(a) {
   const persist = () => { save(); };
@@ -203,7 +203,7 @@ function wire(a) {
     const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); l.download = 'onward-appointment.ics'; l.click();
   };
   $('#apShare').onclick = async () => {
-    const t = [`Visit: ${fmtDate(a.date)}${a.time ? ' ' + a.time : ''}`, `${a.dr || ''}${a.spec ? ', ' + a.spec : ''}`, a.facility, a.addr, a.phone && 'Phone: ' + a.phone, a.asst && 'Assistant: ' + a.asst, '', a.said && 'What the doctor said: ' + a.said, a.medchg && 'Medicine changes: ' + a.medchg, '', (a.steps || []).length ? 'Next steps:' : '', ...(a.steps || []).map(s => `• [${STEP_TYPES[s.type]}] ${s.what || ''}${s.due ? ' (by ' + fmtDate(s.due) + ')' : ''}${s.weeks ? ', check after ' + s.weeks + ' wk' : ''}`), a.next && 'Next visit: ' + fmtDate(a.next)].filter(x => x !== undefined && x !== null && x !== false).join('\n');
+    const t = [`Visit: ${fmtDate(a.date)}${a.time ? ' ' + a.time : ''}`, `${a.dr || ''}${a.spec ? ', ' + a.spec : ''}`, a.facility, a.addr, a.phone && 'Phone: ' + a.phone, a.asst && 'Assistant: ' + a.asst, '', a.said && 'What the doctor said: ' + a.said, a.medchg && 'Medicine changes: ' + a.medchg, '', (a.steps || []).length ? 'To-dos:' : '', ...(a.steps || []).map(s => `• [${STEP_TYPES[s.type]}] ${s.what || ''}${s.due ? ' (by ' + fmtDate(s.due) + ')' : ''}${s.weeks ? ', check after ' + s.weeks + ' wk' : ''}`), a.next && 'Next visit: ' + fmtDate(a.next)].filter(x => x !== undefined && x !== null && x !== false).join('\n');
     if (navigator.share) { try { await navigator.share({ title: 'Visit summary', text: t }); } catch (e) {} } else { try { await navigator.clipboard.writeText(t); toast('Summary copied'); } catch (e) { toast('Sharing is not available here'); } }
   };
   $('#apSaveTeam').onclick = () => { if (!a.dr) return toast("Add the doctor's name first"); docFor(a.dr, a); toast('Saved to your care team'); };

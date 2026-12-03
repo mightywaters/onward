@@ -316,7 +316,7 @@ V.setup = (step) => {
     <p style="text-align:center;margin-top:12px"><a href="${step < total ? '#/setup/' + (step + 1) : '#/done'}">Skip this question</a></p>`;
   let body = '';
   if (step === 1) {
-    body = `<h1>Where are you right now?</h1><p class="muted">Your next steps are different in each place. You can change this any time.</p>
+    body = `<h1>Where are you right now?</h1><p class="muted">What to do next is different in each place. You can change this any time.</p>
       <div class="list" role="group" aria-label="Where are you">${SETTINGS.map(s => `<button class="choice" data-setting="${s.id}" aria-pressed="${p.setting === s.id}"><span class="ico" aria-hidden="true">${icFor(s.icon)}</span>${esc(s.label)}</button>`).join('')}</div>`;
   } else if (step === 2) {
     body = `<h1>What is your disability?</h1><p class="muted">Pick all that apply. We'll show only what fits. Choose "Not sure yet" to see everything.</p>
@@ -388,7 +388,7 @@ V.urgent = () => {
     </div>
     ${sci ? `<section class="card" style="margin-top:16px"><h2>Spinal cord injury at T6 or above: autonomic dysreflexia</h2>
       <p>A sudden pounding headache, flushed or sweaty skin above the injury, stuffy nose, or a sudden rise in blood pressure can be <b>autonomic dysreflexia</b> — a medical emergency.</p>
-      <p>Common first steps your care team may teach you: sit up and lower the legs, loosen anything tight, and check for a full bladder or blocked catheter, bowel problems, or skin pressure. <b>If it does not go away quickly, call 911</b> and tell them you have a spinal cord injury.</p>
+      <p>Common first skills your care team may teach you: sit up and lower the legs, loosen anything tight, and check for a full bladder or blocked catheter, bowel problems, or skin pressure. <b>If it does not go away quickly, call 911</b> and tell them you have a spinal cord injury.</p>
       <p><a href="https://msktc.org/sci/factsheets/autonomic-dysreflexia" target="_blank" rel="noopener">Read the full fact sheet (MSKTC)${ic('ext')}</a></p>
       <p class="muted">Ask your doctor for a wallet card to show emergency staff.</p></section>` : ''}
     <section class="card"><h2>Call your doctor soon if you notice</h2>
@@ -703,10 +703,10 @@ function planSteps() {
         <p style="margin-top:12px"><button class="btn block" id="addStep">Add task</button></p></details>`;
   } else {
     const g = planSub, L = all.filter(s => grpOf(s) === g), notYet = L.filter(s => !S.pick[s.id]);
-    html += `<p class="muted">${GROUPS[g][1]} Steps for: ${esc(setLabel(S.profile.setting))}. Check what's important to you and it moves into <b>My checklist</b>.</p>
+    html += `<p class="muted">${GROUPS[g][1]} To-dos for: ${esc(setLabel(S.profile.setting))}. Check what's important to you and it moves into <b>My checklist</b>.</p>
       ${notYet.length ? `<p><button class="btn secondary small" id="pickAll">${ic('plus')}Add all ${notYet.length} to my checklist</button></p>` : ''}
       ${['now', 'soon', 'later'].map(p => { const P = L.filter(s => s.p === p); return P.length ? `<h2 class="ck-h">${PRI[p]}</h2><div class="stack">${P.map(pickRow).join('')}</div>` : ''; }).join('')}
-      ${hiddenN ? `<p><button class="btn secondary small" id="unhide">Bring back ${hiddenN} hidden step${hiddenN > 1 ? 's' : ''}</button></p>` : ''}`;
+      ${hiddenN ? `<p><button class="btn secondary small" id="unhide">Bring back ${hiddenN} hidden to-do${hiddenN > 1 ? 's' : ''}</button></p>` : ''}`;
   }
   body.innerHTML = html;
   body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { planSub = b.dataset.sub; planSteps(); say(b.textContent); });

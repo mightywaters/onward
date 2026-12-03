@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Onward — help for life after a new disability</title>
-<meta name="description" content="Find rehab hospitals, wheelchair clinics, specialists, benefits and community near you — and organize your next steps after a new disability.">
+<meta name="description" content="Find rehab hospitals, wheelchair clinics, specialists, benefits and community near you — and organize what comes next after a new disability.">
 <meta name="theme-color" content="#232326">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -63,7 +63,7 @@ html[data-theme="blue"],html[data-theme="blue"][data-scene="hero"]{background:#F
 html[data-theme="blue"] header.top{background:var(--navy);color:var(--sand);backdrop-filter:none}
 html[data-theme="blue"] .brand{color:var(--sand);gap:10px}
 html[data-theme="blue"] .brand .mark{width:34px;height:34px;border-radius:9px;display:block;flex:none}
-html[data-theme="blue"] .brand .word{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
+html[data-theme="blue"] .brand .word{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-weight:700;font-size:1.25rem;letter-spacing:.01em;color:#F2EBDD;display:inline-block;transform:scaleX(1.75);transform-origin:left center;margin-right:3.4rem}
 html[data-theme="blue"] header.top .iconbtn,html[data-theme="blue"] header.top #meBtn{background:rgba(241,228,212,.14);color:var(--sand)}
 html[data-theme="blue"] header.top .iconbtn[aria-current="page"],html[data-theme="blue"] header.top #meBtn[aria-current="page"]{background:var(--sky);color:var(--navy)}
 html[data-theme="blue"][data-scene="hero"] header.top{background:var(--deep)}
@@ -626,9 +626,25 @@ html[data-theme="blue"] .top13,html[data-theme="blue"] .blk13,html[data-theme="b
 html[data-theme="blue"] nav.bottom{background:#111!important;border-radius:30px!important}
 html[data-theme="blue"] nav.bottom a{font-weight:700}
 html[data-theme="blue"] nav.bottom a[aria-current="page"]::before{display:none}
+
+/* Splash screen (Monoton wordmark), shown briefly when the app opens */
+@font-face{font-family:"Monoton";font-weight:400;font-display:block;src:url(monoton-400.woff2) format("woff2")}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:#232326;color:#F2EBDD;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;transition:opacity .45s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-logo{width:168px;height:168px;display:block}
+#splash .sp-light{display:none}
+#splash .sp-word{font-family:"Monoton",system-ui,sans-serif;font-size:clamp(38px,13.5vw,58px);line-height:1;letter-spacing:.02em;text-transform:uppercase;color:#FFE674}
+#splash .sp-tag{font-size:18px;opacity:.85;margin-top:-14px}
+#splash .sp-foot{position:absolute;bottom:44px;left:0;right:0;text-align:center;font-size:14px;opacity:.6}
+html[data-page="light"] #splash{background:#F2EBDD;color:#17171A}
+html[data-page="light"] #splash .sp-dark{display:none}
+html[data-page="light"] #splash .sp-light{display:block}
+html[data-page="light"] #splash .sp-word{color:#17171A}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash" role="img" aria-label="Onward. Your new road, mapped."><svg class="sp-logo sp-dark" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="18" r="9" fill="#F2EBDD"/><polygon points="40,24 58,28 52,32" fill="#E8B400"/><polygon points="58,28 50,30 42,58 50,58" fill="#F2EBDD"/><polygon points="44,54 72,54 72,60" fill="#2C6FA8"/><polygon points="68,56 76,56 80,84" fill="#E8B400"/><circle cx="42" cy="66" r="22" fill="none" stroke="#F2EBDD" stroke-width="9"/><circle cx="42" cy="66" r="7" fill="#2C6FA8"/></svg><svg class="sp-logo sp-light" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="18" r="9" fill="#17171A"/><polygon points="40,24 58,28 52,32" fill="#E8B400"/><polygon points="58,28 50,30 42,58 50,58" fill="#17171A"/><polygon points="44,54 72,54 72,60" fill="#2C6FA8"/><polygon points="68,56 76,56 80,84" fill="#E8B400"/><circle cx="42" cy="66" r="22" fill="none" stroke="#17171A" stroke-width="9"/><circle cx="42" cy="66" r="7" fill="#2C6FA8"/></svg><div class="sp-word" aria-hidden="true">Onward</div><div class="sp-tag" aria-hidden="true">Your new road, mapped.</div><div class="sp-foot" aria-hidden="true">Loading your plan…</div></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top no-print">
   <div class="wrap">
@@ -661,5 +677,6 @@ html[data-theme="blue"] nav.bottom a[aria-current="page"]::before{display:none}
 <script src="sync.js"></script>
 <script src="pages13.js"></script>
 <script src="logo-anim.js"></script>
+<script src="splash.js"></script>
 </body>
 </html>

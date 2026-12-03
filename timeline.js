@@ -14,13 +14,13 @@ V.timeline = () => {
   const L = A.pickedSteps();
   if (!L.length) {
     main.innerHTML = `<div class="page-h"><h1>My timeline</h1><p class="muted">Your timeline shows the steps in your plan, in order.</p></div>
-      <div class="card"><p style="margin-top:0"><b>No steps yet.</b></p><p class="muted">Open My plan to see your steps.</p>
+      <div class="card"><p style="margin-top:0"><b>No to-dos yet.</b></p><p class="muted">Open My plan to see your steps.</p>
       <a class="btn block" href="#/plan/steps">${ic('list')}Go to My plan</a></div>`;
     return;
   }
   const doneN = L.filter(s => s.done).length, dated = L.filter(s => (S.stepInfo[s.id] || {}).due).length;
   main.innerHTML = `<div class="page-h"><h1>My timeline</h1>
-    <p class="muted">These are the steps in your plan, in the order you plan to do them. Changes here show in My plan, and changes there show here. Drag the dotted handle or use the arrows to reorder. Tap the circle when a step is done.</p></div>
+    <p class="muted">These are the to-dos in your plan, in the order you plan to do them. Changes here show in My plan, and changes there show here. Drag the dotted handle or use the arrows to reorder. Tap the circle when a to-do is done.</p></div>
     <div class="inputrow" style="margin-bottom:16px"><a class="btn secondary" style="flex:1" href="#/plan/steps">${ic('list')}Back to My plan</a>${dated > 1 ? `<button class="btn secondary" style="flex:1" id="tlByDate">Order by "Do by" date</button>` : ''}</div>
     <div class="progress" aria-hidden="true"><i style="width:${doneN / L.length * 100}%"></i></div>
     <p class="muted" style="margin:6px 0 16px">${doneN} of ${L.length} done</p>

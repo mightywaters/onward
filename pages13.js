@@ -74,7 +74,7 @@ V.setup = (step) => {
   const backTo = step > 1 ? ['#/setup/' + (step - 1), `Question ${step} of ${total}`] : [S.onboarded ? '#/settings' : '#/welcome', `Question 1 of ${total}`];
   let head = '', body = '';
   if (step === 1) {
-    head = top13({ title: 'Where are you right now?', sub: 'Your next steps are different in each place.', back: backTo, tone: 'navy' });
+    head = top13({ title: 'Where are you right now?', sub: 'What to do next is different in each place.', back: backTo, tone: 'navy' });
     body = `<div role="group" aria-label="Where are you">${SETTINGS.map(s => { const [t, d] = SET_SHORT[s.id] || [s.label, '']; const on = p.setting === s.id; return blk({ title: t, sub: esc(d), i: on ? 'deep' : 'pale', pressed: on, data: `data-setting="${s.id}"` }); }).join('')}</div>`;
   } else if (step === 2) {
     head = top13({ title: 'What is your disability?', sub: 'Pick all that apply. Choose "Not sure yet" to see everything.', back: backTo, tone: 'navy' });
@@ -124,7 +124,7 @@ const BTONE = { now: 'deep', soon: 'sky', later: 'sand', waiting: 'navy', done: 
 const bucketOf = s => s.done ? 'done' : ((S.stepInfo[s.id] || {}).status === 'waiting' ? 'waiting' : s.p);
 const inWeek = d => { if (!d) return false; const t = new Date(d + 'T12:00:00') - Date.now(); return t < 7 * 864e5; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-function bucketSub(L) { const due = L.filter(s => !s.done && inWeek((S.stepInfo[s.id] || {}).due)).length; return esc(plural(L.length, 'step') + (due ? ` · ${due} due this week` : '')); }
+function bucketSub(L) { const due = L.filter(s => !s.done && inWeek((S.stepInfo[s.id] || {}).due)).length; return esc(plural(L.length, 'to-do') + (due ? ` · ${due} due this week` : '')); }
 function stepSub(s) {
   const i = S.stepInfo[s.id] || {};
   return esc([grpOf(s) === 'med' ? 'Medical' : 'Life', i.status === 'doing' ? 'working on it' : '', i.due && (s.done ? '' : 'due ') + fmtD(i.due), i.who && i.who + ' helping', s.done && 'done'].filter(Boolean).join(' · '));
@@ -139,16 +139,16 @@ function homeA() {
   const I = nx ? (S.stepInfo[nx.id] || {}) : {};
   const meta = nx ? [grpOf(nx) === 'med' ? 'Medical' : 'Life', I.due && 'Due ' + fmtD(I.due), I.who && I.who + ' helping'].filter(Boolean) : [];
   const d = ap ? new Date(ap.date + 'T12:00:00') : null;
-  main.innerHTML = `<h1 class="sr">My plan</h1><header class="top13 home13"><div class="greet"><p class="hh13">${esc(greet())}${nm ? ',<br>' + esc(nm) + '.' : '.'}</p></div><p class="sub13">${esc(plural(cnt('now'), 'step') + ' now' + (due ? ` · ${due} due this week` : ''))}</p></header>` +
+  main.innerHTML = `<h1 class="sr">My plan</h1><header class="top13 home13"><div class="greet"><p class="hh13">${esc(greet())}${nm ? ',<br>' + esc(nm) + '.' : '.'}</p></div><p class="sub13">${esc(plural(cnt('now'), 'to-do') + ' now' + (due ? ` · ${due} due this week` : ''))}</p></header>` +
     (ap ? `<div class="appt13"><a class="stretch" href="#/appt/${esc(ap.id)}"><span class="dt13"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString(undefined, { month: 'short' }))}.</small></span><span class="bt"><b>${esc(ap.reason || (ap.dr ? 'Visit with ' + ap.dr : 'Appointment'))}.</b><small>${esc([ap.dr && ap.reason ? ap.dr : '', ap.facility, ap.time].filter(Boolean).join(' · ') || 'Tap to add details')}</small></span></a><span class="pill13" aria-hidden="true">Open</span></div>` : '') +
-    (nx ? `<div class="blk13 gold next13 homenext"><a class="stretch" href="#/step/${encodeURIComponent(nx.id)}"><span class="lab13"><span class="arr13" aria-hidden="true">${ic('chev')}</span><span><b>${esc(PRI[bucketOf(nx)] || 'Now')}</b><small>Your next step</small></span></span><span class="hl13">${esc(nx.t.replace(/[.]$/, ''))}.</span><span class="meta13">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</span></a></div>`
-      : blk({ href: '#/plan/done', title: 'Done', sub: 'Every step is finished', i: 'deep' })) +
+    (nx ? `<div class="blk13 gold next13 homenext"><a class="stretch" href="#/step/${encodeURIComponent(nx.id)}"><span class="lab13"><span class="arr13" aria-hidden="true">${ic('chev')}</span><span><b>${esc(PRI[bucketOf(nx)] || 'Now')}</b><small>Up next</small></span></span><span class="hl13">${esc(nx.t.replace(/[.]$/, ''))}.</span><span class="meta13">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</span></a></div>`
+      : blk({ href: '#/plan/done', title: 'Done', sub: 'Every to-do is finished', i: 'deep' })) +
     `<div class="grid13">${[['now', 'Now'], ['soon', 'Soon'], ['later', 'Later'], ['waiting', 'Waiting']].map(([k, t]) => `<a class="gc13" href="#/plan/${k}"><b>${cnt(k)}</b><small>${t}</small></a>`).join('')}<a class="gc13 wide" href="#/plan/done"><b>${cnt('done')}</b><small>Done</small><span class="chev13" aria-hidden="true">${ic('chev')}</span></a></div>` +
     `<h2 class="sec13">Also in my plan</h2>` + rows([
       row({ href: '#/appts', title: 'Appointments', sub: 'Visits, notes and follow-ups', lead: `<span class="lead13">${ic('doc')}</span>` }),
       row({ href: '#/plan/qs', title: 'My questions', sub: plural(S.questions.filter(q => !q.done).length, 'question') + ' to ask', lead: `<span class="lead13">${ic('chat')}</span>` }),
-      row({ href: '#/timeline', title: 'Timeline', sub: 'All steps in order, with dates', lead: `<span class="lead13">${ic('list')}</span>` }),
-      row({ href: '#/plan/all', title: 'Add or hide steps', sub: 'Your own steps, and steps that are not for you', lead: `<span class="lead13">${ic('plus')}</span>` }),
+      row({ href: '#/timeline', title: 'Timeline', sub: 'All to-dos in order, with dates', lead: `<span class="lead13">${ic('list')}</span>` }),
+      row({ href: '#/plan/all', title: 'Add or hide to-dos', sub: 'Your own to-dos, and ones that are not for you', lead: `<span class="lead13">${ic('plus')}</span>` }),
       `<div class="row13"><span class="lead13">${ic('print')}</span><div class="rt"><a class="stretch" href="#/print"><b>Print or save as PDF</b></a></div><button class="btn small secondary over" id="sharePlan">${ic('share')}Share</button></div>`].join(''));
   $('#sharePlan').onclick = sharePlan;
 }
@@ -164,21 +164,21 @@ V.plan = (tab) => {
     ${rows([
       row({ href: '#/appts', title: 'Appointments', sub: 'Visits, notes and follow-ups', lead: `<span class="lead13">${ic('doc')}</span>` }),
       row({ href: '#/plan/qs', title: 'My questions', sub: plural(S.questions.filter(q => !q.done).length, 'question') + ' to ask', lead: `<span class="lead13">${ic('chat')}</span>` }),
-      row({ href: '#/timeline', title: 'Timeline', sub: 'All steps in order, with dates', lead: `<span class="lead13">${ic('list')}</span>` }),
+      row({ href: '#/timeline', title: 'Timeline', sub: 'All to-dos in order, with dates', lead: `<span class="lead13">${ic('list')}</span>` }),
       `<div class="row13"><span class="lead13">${ic('print')}</span><div class="rt"><a class="stretch" href="#/print"><b>Print or save as PDF</b></a></div><button class="btn small secondary over" id="sharePlan">${ic('share')}Share</button></div>`
     ].join(''))}
-    <details class="card add13 no-print"><summary>Add my own step</summary>
+    <details class="card add13 no-print"><summary>Add my own to-do</summary>
       <label class="field" for="newStep">What do you need to do?</label><input id="newStep" type="text">
       <p class="field" style="margin-top:12px">When?</p><div class="seg">${['now', 'soon', 'later'].map(p => `<button class="chip" data-np="${p}" aria-pressed="${p === 'soon'}">${PRI[p]}</button>`).join('')}</div>
-      <p class="field" style="margin-top:12px">Kind of step</p><div class="seg">${['med', 'life'].map(g => `<button class="chip" data-ng="${g}" aria-pressed="${g === 'med'}">${GROUPS[g][0]}</button>`).join('')}</div>
-      <p style="margin-top:12px"><button class="btn block" id="addStep">Add step</button></p></details>
-    ${hiddenN ? `<p class="skip13"><button class="linkbtn" id="unhide">Bring back ${plural(hiddenN, 'hidden step')}</button></p>` : ''}
-    <p class="foot">Steps for: ${esc(setLabel(S.profile.setting))}${S.profile.dis.length ? ' · ' + esc(S.profile.dis.map(disLabel).join(', ')) : ''}. Change this under Me.</p>`;
+      <p class="field" style="margin-top:12px">Kind of to-do</p><div class="seg">${['med', 'life'].map(g => `<button class="chip" data-ng="${g}" aria-pressed="${g === 'med'}">${GROUPS[g][0]}</button>`).join('')}</div>
+      <p style="margin-top:12px"><button class="btn block" id="addStep">Add to-do</button></p></details>
+    ${hiddenN ? `<p class="skip13"><button class="linkbtn" id="unhide">Bring back ${plural(hiddenN, 'hidden to-do')}</button></p>` : ''}
+    <p class="foot">To-dos for: ${esc(setLabel(S.profile.setting))}${S.profile.dis.length ? ' · ' + esc(S.profile.dis.map(disLabel).join(', ')) : ''}. Change this under Me.</p>`;
   $('#sharePlan').onclick = sharePlan;
   let np = 'soon', ng = 'med';
   main.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { np = b.dataset.np; main.querySelectorAll('[data-np]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   main.querySelectorAll('[data-ng]').forEach(b => b.onclick = () => { ng = b.dataset.ng; main.querySelectorAll('[data-ng]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  $('#addStep').onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); save(); toast('Step added to ' + PRI[np]); V.plan(); };
+  $('#addStep').onclick = () => { const v = $('#newStep').value.trim(); if (!v) return; const id = 'c' + uid(); S.custom.push({ id, t: v, p: np, g: ng }); save(); toast('To-do added to ' + PRI[np]); V.plan(); };
   const u = $('#unhide'); if (u) u.onclick = () => { S.hidden = {}; save(); V.plan(); };
 };
 let reorder = false;
@@ -197,11 +197,11 @@ function planBucket(k) {
     : `<div class="row13 step13" data-step="${esc(s.id)}"><button class="ck13 over" role="checkbox" aria-checked="${s.done}" aria-label="Done: ${esc(s.t)}"><span class="box13" aria-hidden="true">${s.done ? ic('check') : ''}</span></button><div class="rt"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><b>${esc(s.t)}</b><small>${stepSub(s)}</small></a></div><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`;
   main.innerHTML = top13({ title: name, sub: bucketSub(L), back: ['#/plan', 'Plan'], tone: BTONE[k] }) +
     (L.length > 1 ? `<div class="bar13"><button class="btn small ${reorder ? '' : 'secondary'}" id="reBtn" aria-pressed="${reorder}">${reorder ? ic('check') + 'Done changing order' : ic('list') + 'Change order'}</button></div>` : '') +
-    (!reorder && k !== 'done' && L.some(s => !s.done) ? (() => { const s = L.find(x => !x.done); return `<div class="blk13 gold next13" data-step="${esc(s.id)}"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><span class="bt"><small class="k13">Next step</small><span class="sen">${esc(s.t)}</span><small>${stepSub(s)}</small></span></a><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`; })() : '') +
+    (!reorder && k !== 'done' && L.some(s => !s.done) ? (() => { const s = L.find(x => !x.done); return `<div class="blk13 gold next13" data-step="${esc(s.id)}"><a class="stretch" href="#/step/${encodeURIComponent(s.id)}"><span class="bt"><small class="k13">Up next</small><span class="sen">${esc(s.t)}</span><small>${stepSub(s)}</small></span></a><span class="chev13" aria-hidden="true">${ic('chev')}</span></div>`; })() : '') +
     (k === 'done' ? '<i class="band13 bandline" aria-hidden="true"></i>' : '') +
-    (L.length ? rows((reorder || k === 'done' ? L : L.filter(x => x !== L.find(y => !y.done))).map(rowHTML).join(''), name + ' steps')
-      : `<div class="empty13"><p>${k === 'done' ? 'Nothing finished yet. Tap the box next to a step when it is done.' : k === 'waiting' ? 'Nothing waiting. When you are waiting to hear back on a step, set its status to Waiting.' : 'No steps here right now.'}</p></div>`) +
-    (reorder ? '' : nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all steps', i: 'navy', size: 'xl' }));
+    (L.length ? rows((reorder || k === 'done' ? L : L.filter(x => x !== L.find(y => !y.done))).map(rowHTML).join(''), name + ' to-dos')
+      : `<div class="empty13"><p>${k === 'done' ? 'Nothing finished yet. Tap the box next to a to-do when it is done.' : k === 'waiting' ? 'Nothing waiting. When you are waiting to hear back on a to-do, set its status to Waiting.' : 'No to-dos here right now.'}</p></div>`) +
+    (reorder ? '' : nxt ? blk({ href: '#/plan/' + nxt[0], title: nxt[1], sub: bucketSub(all.filter(s => bucketOf(s) === nxt[0])), i: BTONE[nxt[0]], size: 'xl' }) : blk({ href: '#/plan', title: 'My plan', sub: 'Back to all to-dos', i: 'navy', size: 'xl' }));
   const rb = $('#reBtn'); if (rb) rb.onclick = () => { reorder = !reorder; planBucket(k); if (!reorder) toast('Order saved'); };
   main.querySelectorAll('[data-step]').forEach(el => {
     const id = el.dataset.step;
@@ -241,7 +241,7 @@ V.step = (id) => {
       <div class="inputrow" style="margin:6px 0 0">${micButton(k + '_notes', false)}${I.phone ? `<a class="btn small" href="tel:${esc(I.phone.replace(/[^\d+]/g, ''))}">${ic('phone')}Call</a>` : ''}</div>
       <p class="field" style="margin-top:16px">When</p>
       <div class="seg" role="group" aria-label="When">${['now', 'soon', 'later'].map(x => `<button class="chip" data-pr="${x}" aria-pressed="${p === x}">${PRI[x]}</button>`).join('')}</div>
-      <p style="margin-top:18px"><button class="btn secondary block" id="hideStep">${s.custom ? 'Delete this step' : 'Not for me: hide this step'}</button></p>
+      <p style="margin-top:18px"><button class="btn secondary block" id="hideStep">${s.custom ? 'Delete this to-do' : 'Not for me: hide this to-do'}</button></p>
     </div>`;
   main.querySelectorAll('[data-cs]').forEach(x => x.onclick = () => { I.status = x.dataset.cs; if (I.status === 'done') S.done[id] = true; else delete S.done[id]; save(); say('Status: ' + x.textContent); V.step(id); });
   main.querySelectorAll('[data-pr]').forEach(x => x.onclick = () => { S.prio[id] = x.dataset.pr; const c = S.custom.find(y => y.id === id); if (c) c.p = x.dataset.pr; save(); say('Moved to ' + PRI[x.dataset.pr]); V.step(id); });
